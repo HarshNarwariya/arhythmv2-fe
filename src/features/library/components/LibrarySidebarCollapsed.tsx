@@ -1,0 +1,47 @@
+import { Button } from "@heroui/react";
+import { FiPlus } from "react-icons/fi";
+
+import { MOCK_LIBRARY_PLAYLISTS } from "@/features/library/data/mock-library";
+import { LibrarySidebarExpandIcon } from "@/features/library/components/LibrarySidebarToggleIcons";
+import { LibraryThumbnail } from "@/features/library/components/LibraryThumbnail";
+import { useLibrarySidebar } from "@/features/library/context/LibrarySidebarContext";
+
+export function LibrarySidebarCollapsed() {
+  const { toggleCollapsed } = useLibrarySidebar();
+  const firstPlaylist = MOCK_LIBRARY_PLAYLISTS[0];
+
+  return (
+    <div className="bg-surface/40 flex h-full flex-col items-center gap-4 rounded-tr-lg px-2 py-4">
+      <Button
+        aria-label="Expand library"
+        className="min-w-9"
+        isIconOnly
+        size="sm"
+        variant="ghost"
+        onPress={toggleCollapsed}
+      >
+        <LibrarySidebarExpandIcon className="text-foreground size-6" />
+      </Button>
+
+      <Button
+        aria-label="Create playlist or folder"
+        className="bg-surface size-10 min-w-10 rounded-full"
+        isIconOnly
+        size="sm"
+        variant="secondary"
+      >
+        <FiPlus aria-hidden className="size-5" />
+      </Button>
+
+      {firstPlaylist ? (
+        <button
+          aria-label={firstPlaylist.title}
+          className="rounded-md transition-opacity hover:opacity-90"
+          type="button"
+        >
+          <LibraryThumbnail className="size-12" label={firstPlaylist.title} />
+        </button>
+      ) : null}
+    </div>
+  );
+}

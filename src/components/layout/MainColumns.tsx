@@ -1,7 +1,14 @@
+import clsx from "clsx";
 import type { ReactNode } from "react";
 
+import {
+  LIBRARY_SIDEBAR_COLLAPSED_WIDTH_PX,
+  LIBRARY_SIDEBAR_EXPANDED_WIDTH_PX,
+} from "@/features/library/constants";
+import { useLibrarySidebar } from "@/features/library/context/LibrarySidebarContext";
+
 /** Spotify-style shell: fixed side rails + fluid center. */
-export const MAIN_LAYOUT_LEFT_MAX_PX = 338;
+export const MAIN_LAYOUT_LEFT_MAX_PX = LIBRARY_SIDEBAR_EXPANDED_WIDTH_PX;
 export const MAIN_LAYOUT_RIGHT_MAX_PX = 280;
 
 type MainColumnsProps = {
@@ -15,13 +22,24 @@ export function MainColumns({
   firstColumn,
   lastColumn,
 }: MainColumnsProps) {
+  const { collapsed } = useLibrarySidebar();
+  const leftWidth = collapsed
+    ? LIBRARY_SIDEBAR_COLLAPSED_WIDTH_PX
+    : LIBRARY_SIDEBAR_EXPANDED_WIDTH_PX;
+
   return (
     <div
-      className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[minmax(0,338px)_minmax(0,1fr)_minmax(0,280px)]"
+      className={clsx(
+        "grid min-h-0 flex-1 grid-cols-1",
+        collapsed
+          ? "lg:grid-cols-[72px_minmax(0,1fr)_minmax(0,280px)]"
+          : "lg:grid-cols-[minmax(0,338px)_minmax(0,1fr)_minmax(0,280px)]",
+      )}
     >
       <aside
         aria-label="Library"
-        className="border-separator hidden min-h-0 max-w-[338px] overflow-auto border-r lg:block"
+        className="border-separator hidden min-h-0 overflow-auto border-r lg:block"
+        style={{ maxWidth: leftWidth, width: leftWidth }}
       >
         {firstColumn}
       </aside>
