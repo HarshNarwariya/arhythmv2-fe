@@ -81,12 +81,6 @@ export function QueuePanel({ className, onClose }: QueuePanelProps) {
             </ul>
           </section>
         ) : null}
-
-        {currentTrack && upcoming.length === 0 ? (
-          <Typography className="text-muted px-2 text-sm" type="body-sm">
-            No more tracks in the queue.
-          </Typography>
-        ) : null}
       </div>
     </div>
   );
