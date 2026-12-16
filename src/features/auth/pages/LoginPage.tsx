@@ -10,6 +10,7 @@ import { AuthFooterPrompt } from "@/features/auth/components/AuthFooterPrompt";
 import { AuthPageHeader } from "@/features/auth/components/AuthPageHeader";
 import { AuthScreenLayout } from "@/features/auth/components/AuthScreenLayout";
 import { SocialAuthButton } from "@/features/auth/components/SocialAuthButton";
+import { notifyAuthChange } from "@/hooks/useStoredUser";
 import { notifyApiError } from "@/lib/notify";
 import { tokenStorage } from "@/lib/storage";
 
@@ -26,6 +27,7 @@ export default function LoginPage() {
       const { data } = await authApi.login({ login, password });
       tokenStorage.setTokens(data.access, data.refresh);
       tokenStorage.setUser(data.user);
+      notifyAuthChange();
       navigate("/", { replace: true });
     } catch (err) {
       notifyApiError(err, "Login failed");

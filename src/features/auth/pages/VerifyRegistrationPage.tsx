@@ -10,6 +10,7 @@ import {
   VERIFICATION_CODE_LENGTH,
   VerificationCodeInput,
 } from "@/features/auth/components/VerificationCodeInput";
+import { notifyAuthChange } from "@/hooks/useStoredUser";
 import { notifyApiError, notifySuccess } from "@/lib/notify";
 import { tokenStorage } from "@/lib/storage";
 
@@ -39,6 +40,7 @@ export default function VerifyRegistrationPage() {
       const { data } = await authApi.verifyRegistration({ email, otp });
       tokenStorage.setTokens(data.access, data.refresh);
       tokenStorage.setUser(data.user);
+      notifyAuthChange();
       navigate("/", { replace: true });
     } catch (err) {
       notifyApiError(err, "Verification failed");
