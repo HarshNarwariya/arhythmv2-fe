@@ -1,5 +1,10 @@
+import { HomeCenter } from "@/features/home";
 import DefaultLayout from "@/layouts/default";
 
 export default function IndexPage() {
-  return <DefaultLayout />;
+  return (
+    <DefaultLayout>
+      <HomeCenter />
+    </DefaultLayout>
+  );
 }

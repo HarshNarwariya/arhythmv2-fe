@@ -1,0 +1,1 @@
+export { HomeCenter } from "@/features/home/components/HomeCenter";
