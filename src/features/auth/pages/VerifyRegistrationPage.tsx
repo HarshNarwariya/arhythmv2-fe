@@ -1,13 +1,16 @@
-import { useState } from "react";
-import { Button, Input, Label, Link, TextField } from "@heroui/react";
+import { useEffect, useState } from "react";
+import { Button, Link, Typography } from "@heroui/react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { authApi } from "@/features/auth/api/auth-api";
-import { AuthAlert } from "@/features/auth/components/AuthAlert";
 import { AuthFooterPrompt } from "@/features/auth/components/AuthFooterPrompt";
 import { AuthPageHeader } from "@/features/auth/components/AuthPageHeader";
 import { AuthScreenLayout } from "@/features/auth/components/AuthScreenLayout";
-import { getApiErrorMessage } from "@/lib/api-error";
+import {
+  VERIFICATION_CODE_LENGTH,
+  VerificationCodeInput,
+} from "@/features/auth/components/VerificationCodeInput";
+import { notifyApiError, notifySuccess } from "@/lib/notify";
 import { tokenStorage } from "@/lib/storage";
 
 type LocationState = {
@@ -17,19 +20,20 @@ type LocationState = {
 export default function VerifyRegistrationPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const initialEmail = (location.state as LocationState | null)?.email ?? "";
+  const email = (location.state as LocationState | null)?.email?.trim() ?? "";
 
-  const [email, setEmail] = useState(initialEmail);
   const [otp, setOtp] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [info, setInfo] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [resendLoading, setResendLoading] = useState(false);
 
+  useEffect(() => {
+    if (!email) {
+      navigate("/auth/register", { replace: true });
+    }
+  }, [email, navigate]);
+
   const onSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    setError(null);
-    setInfo(null);
     setLoading(true);
     try {
       const { data } = await authApi.verifyRegistration({ email, otp });
@@ -37,25 +41,28 @@ export default function VerifyRegistrationPage() {
       tokenStorage.setUser(data.user);
       navigate("/", { replace: true });
     } catch (err) {
-      setError(getApiErrorMessage(err, "Verification failed"));
+      notifyApiError(err, "Verification failed");
     } finally {
       setLoading(false);
     }
   };
 
   const onResend = async () => {
-    setError(null);
-    setInfo(null);
     setResendLoading(true);
     try {
       const { data } = await authApi.resendOtp({ email, purpose: "register" });
-      setInfo(data.message);
+      setOtp("");
+      notifySuccess(data.message);
     } catch (err) {
-      setError(getApiErrorMessage(err, "Could not resend code"));
+      notifyApiError(err, "Could not resend code");
     } finally {
       setResendLoading(false);
     }
   };
+
+  if (!email) {
+    return null;
+  }
 
   return (
     <AuthScreenLayout>
@@ -65,29 +72,16 @@ export default function VerifyRegistrationPage() {
           title="Verify your email"
         />
 
+        <Typography className="text-muted text-center break-all" type="body-sm">
+          {email}
+        </Typography>
+
         <form className="flex flex-col gap-4" onSubmit={onSubmit}>
-          {error ? <AuthAlert message={error} /> : null}
-          {info ? <AuthAlert message={info} variant="success" /> : null}
-
-          <TextField fullWidth isRequired name="email" type="email" value={email} onChange={setEmail}>
-            <Label>Email</Label>
-            <Input autoComplete="email" placeholder="name@example.com" type="email" />
-          </TextField>
-
-          <TextField
-            fullWidth
-            isRequired
-            name="otp"
-            value={otp}
-            onChange={(value) => setOtp(String(value).replace(/\D/g, "").slice(0, 6))}
-          >
-            <Label>Verification code</Label>
-            <Input inputMode="numeric" maxLength={6} placeholder="000000" />
-          </TextField>
+          <VerificationCodeInput value={otp} onChange={setOtp} />
 
           <Button
             fullWidth
-            isDisabled={loading}
+            isDisabled={loading || otp.length !== VERIFICATION_CODE_LENGTH}
             isPending={loading}
             size="lg"
             type="submit"
@@ -98,7 +92,7 @@ export default function VerifyRegistrationPage() {
 
           <Button
             fullWidth
-            isDisabled={resendLoading || !email}
+            isDisabled={resendLoading}
             isPending={resendLoading}
             size="lg"
             type="button"

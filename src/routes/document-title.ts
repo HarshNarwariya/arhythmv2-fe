@@ -1,0 +1,32 @@
+export const APP_TITLE = "ARHYTHM";
+
+const ROUTE_PAGE_TITLES: Record<string, string> = {
+  "/": "Home",
+  "/auth/login": "Log in",
+  "/auth/register": "Sign up",
+  "/auth/verify-registration": "Verify email",
+  "/auth/forgot-password": "Forgot password",
+};
+
+export function formatDocumentTitle(pageTitle: string) {
+  if (pageTitle === APP_TITLE) {
+    return APP_TITLE;
+  }
+  return `${pageTitle} · ${APP_TITLE}`;
+}
+
+export function resolvePageTitle(pathname: string): string {
+  const exact = ROUTE_PAGE_TITLES[pathname];
+  if (exact) {
+    return exact;
+  }
+  return "Page not found";
+}
+
+export function resolveDocumentTitle(pathname: string): string {
+  const pageTitle = resolvePageTitle(pathname);
+  if (pathname === "/" && pageTitle === "Home") {
+    return APP_TITLE;
+  }
+  return formatDocumentTitle(pageTitle);
+}

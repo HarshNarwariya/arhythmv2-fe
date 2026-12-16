@@ -20,7 +20,10 @@ export const Navbar = () => {
     <nav className="sticky top-0 z-40 w-full border-b border-separator bg-background/70 backdrop-blur-lg">
       <header className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-4 px-6">
         <div className="flex items-center gap-4">
-          <RouterLink className="text-foreground flex items-center gap-2 font-bold" to="/">
+          <RouterLink
+            className="text-foreground font-display flex items-center gap-2 text-lg font-semibold tracking-tight"
+            to="/"
+          >
             <ArhythmLogo size={26} />
             <span>{siteConfig.name}</span>
           </RouterLink>

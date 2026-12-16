@@ -5,25 +5,22 @@ import { Button, Input, Label, Link, TextField } from "@heroui/react";
 import { useNavigate } from "react-router-dom";
 
 import { authApi } from "@/features/auth/api/auth-api";
-import { AuthAlert } from "@/features/auth/components/AuthAlert";
 import { AuthDivider } from "@/features/auth/components/AuthDivider";
 import { AuthFooterPrompt } from "@/features/auth/components/AuthFooterPrompt";
 import { AuthPageHeader } from "@/features/auth/components/AuthPageHeader";
 import { AuthScreenLayout } from "@/features/auth/components/AuthScreenLayout";
 import { SocialAuthButton } from "@/features/auth/components/SocialAuthButton";
-import { getApiErrorMessage } from "@/lib/api-error";
+import { notifyApiError } from "@/lib/notify";
 import { tokenStorage } from "@/lib/storage";
 
 export default function LoginPage() {
   const navigate = useNavigate();
   const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   const onSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    setError(null);
     setLoading(true);
     try {
       const { data } = await authApi.login({ login, password });
@@ -31,7 +28,7 @@ export default function LoginPage() {
       tokenStorage.setUser(data.user);
       navigate("/", { replace: true });
     } catch (err) {
-      setError(getApiErrorMessage(err, "Login failed"));
+      notifyApiError(err, "Login failed");
     } finally {
       setLoading(false);
     }
@@ -43,8 +40,6 @@ export default function LoginPage() {
         <AuthPageHeader title="Welcome back" />
 
         <form className="flex flex-col gap-4" onSubmit={onSubmit}>
-          {error ? <AuthAlert message={error} /> : null}
-
           <TextField fullWidth isRequired name="login" value={login} onChange={setLogin}>
             <Label>Email or username</Label>
             <Input autoComplete="username" placeholder="Email or username" />

@@ -9,11 +9,24 @@ export type LoginPayload = {
   password: string;
 };
 
+export type RegisterGender =
+  | "man"
+  | "woman"
+  | "non_binary"
+  | "something_else"
+  | "prefer_not_to_say";
+
 export type RegisterPayload = {
   username: string;
   email: string;
   password: string;
-  password_confirm: string;
+  display_name: string;
+  date_of_birth: string;
+  gender: RegisterGender;
+};
+
+export type UsernameAvailableResponse = {
+  available: boolean;
 };
 
 export type VerifyRegistrationPayload = {
@@ -29,7 +42,6 @@ export type ResetPasswordPayload = {
   email: string;
   otp: string;
   password: string;
-  password_confirm: string;
 };
 
 export type ResendOtpPayload = {

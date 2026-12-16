@@ -7,12 +7,19 @@ import type {
   RegisterPayload,
   ResendOtpPayload,
   ResetPasswordPayload,
+  UsernameAvailableResponse,
   VerifyRegistrationPayload,
 } from "@/features/auth/types";
 
 const AUTH_PREFIX = "/auth";
 
 export const authApi = {
+  checkUsernameAvailable(username: string) {
+    return apiClient.get<UsernameAvailableResponse>(
+      `${AUTH_PREFIX}/username-available/`,
+      { params: { username } },
+    );
+  },
   register(payload: RegisterPayload) {
     return apiClient.post<MessageResponse>(`${AUTH_PREFIX}/register/`, payload);
   },
