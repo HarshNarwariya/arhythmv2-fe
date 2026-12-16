@@ -1,10 +1,18 @@
 import { Skeleton } from "@heroui/react";
+import clsx from "clsx";
 
-export function ArtistCircleCardSkeleton() {
+type ArtistCircleCardSkeletonProps = {
+  className?: string;
+};
+
+export function ArtistCircleCardSkeleton({ className }: ArtistCircleCardSkeletonProps) {
   return (
     <div
       aria-hidden
-      className="flex w-[11.5rem] shrink-0 flex-col gap-3 p-2"
+      className={clsx(
+        "flex w-[11.5rem] max-w-full shrink-0 flex-col gap-3 p-2",
+        className,
+      )}
       role="presentation"
     >
       <Skeleton className="aspect-square w-full rounded-full" />

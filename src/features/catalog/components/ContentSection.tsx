@@ -1,10 +1,12 @@
 import { Typography } from "@heroui/react";
 import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
 
 type ContentSectionProps = {
   title: string;
   children: ReactNode;
   showAllLabel?: string;
+  showAllHref?: string;
   onShowAll?: () => void;
 };
 
@@ -12,6 +14,7 @@ export function ContentSection({
   title,
   children,
   showAllLabel = "Show all",
+  showAllHref,
   onShowAll,
 }: ContentSectionProps) {
   return (
@@ -20,7 +23,15 @@ export function ContentSection({
         <Typography className="text-xl font-bold tracking-tight" type="body-sm">
           {title}
         </Typography>
-        {onShowAll ? (
+        {showAllHref ? (
+          <Link
+            className="text-muted hover:text-foreground shrink-0 text-sm font-medium transition-colors"
+            to={showAllHref}
+          >
+            {showAllLabel}
+          </Link>
+        ) : null}
+        {!showAllHref && onShowAll ? (
           <button
             className="text-muted hover:text-foreground shrink-0 text-sm font-medium transition-colors"
             type="button"
@@ -28,9 +39,10 @@ export function ContentSection({
           >
             {showAllLabel}
           </button>
-        ) : (
+        ) : null}
+        {!showAllHref && !onShowAll ? (
           <span className="text-muted shrink-0 text-sm font-medium">{showAllLabel}</span>
-        )}
+        ) : null}
       </div>
       {children}
     </section>

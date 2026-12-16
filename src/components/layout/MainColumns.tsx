@@ -45,7 +45,7 @@ export function MainColumns({
       </aside>
       <section
         aria-label="Main content"
-        className="border-separator min-h-0 min-w-0 overflow-auto lg:border-r"
+        className="@container/main border-separator min-h-0 min-w-0 overflow-auto lg:border-r"
       >
         {children}
       </section>

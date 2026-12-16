@@ -5,11 +5,12 @@ import { HorizontalMediaRow } from "@/features/catalog/components/HorizontalMedi
 import { MediaCard } from "@/features/catalog/components/MediaCard";
 import { CatalogShelfSkeletonRow } from "@/features/catalog/components/skeletons/CatalogShelfSkeletonRow";
 import { MediaCardSkeleton } from "@/features/catalog/components/skeletons/MediaCardSkeleton";
-import { CATALOG_SHELF_SKELETON_COUNT } from "@/features/catalog/constants";
+import { BROWSE_PATHS } from "@/features/browse/browse-paths";
+import { CATALOG_HOME_SHELF_LIMIT, CATALOG_SHELF_SKELETON_COUNT } from "@/features/catalog/constants";
 import { usePopularAlbumsAndSingles } from "@/features/catalog/hooks/usePopularAlbumsAndSingles";
 import { resolveCatalogMediaUrl } from "@/lib/catalog-media";
 
-const SECTION_LIMIT = 12;
+const SECTION_LIMIT = CATALOG_HOME_SHELF_LIMIT;
 const skeletonKeys = Array.from(
   { length: CATALOG_SHELF_SKELETON_COUNT },
   (_, index) => `album-skeleton-${index}`,
@@ -23,7 +24,10 @@ export function PopularAlbumsAndSinglesSection() {
   const { albums, loading, error } = usePopularAlbumsAndSingles(SECTION_LIMIT);
 
   return (
-    <ContentSection title="Popular albums and singles">
+    <ContentSection
+      showAllHref={BROWSE_PATHS.popularAlbumsAndSingles}
+      title="Popular albums and singles"
+    >
       {loading ? (
         <CatalogShelfSkeletonRow ariaLabel="Loading popular albums and singles">
           {skeletonKeys.map((key) => (

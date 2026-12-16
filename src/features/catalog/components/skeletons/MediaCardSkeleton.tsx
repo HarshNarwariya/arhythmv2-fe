@@ -1,10 +1,18 @@
 import { Skeleton } from "@heroui/react";
+import clsx from "clsx";
 
-export function MediaCardSkeleton() {
+type MediaCardSkeletonProps = {
+  className?: string;
+};
+
+export function MediaCardSkeleton({ className }: MediaCardSkeletonProps) {
   return (
     <div
       aria-hidden
-      className="flex w-[11.5rem] shrink-0 flex-col gap-3 p-2"
+      className={clsx(
+        "flex w-[11.5rem] max-w-full shrink-0 flex-col gap-3 p-2",
+        className,
+      )}
       role="presentation"
     >
       <Skeleton className="aspect-square w-full rounded-md" />

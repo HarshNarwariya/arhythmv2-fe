@@ -1,3 +1,8 @@
+import {
+  BROWSE_PAGE_TITLES,
+  resolveBrowseSectionId,
+} from "@/features/browse/browse-paths";
+
 export const APP_TITLE = "ARHYTHM";
 
 const ROUTE_PAGE_TITLES: Record<string, string> = {
@@ -20,6 +25,15 @@ export function resolvePageTitle(pathname: string): string {
   if (exact) {
     return exact;
   }
+
+  const browsePrefix = "/browse/";
+  if (pathname.startsWith(browsePrefix)) {
+    const sectionId = resolveBrowseSectionId(pathname.slice(browsePrefix.length));
+    if (sectionId) {
+      return BROWSE_PAGE_TITLES[sectionId];
+    }
+  }
+
   return "Page not found";
 }
 

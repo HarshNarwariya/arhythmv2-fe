@@ -1,0 +1,1 @@
+export { BROWSE_PATHS } from "@/features/browse/browse-paths";

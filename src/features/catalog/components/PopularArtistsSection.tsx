@@ -5,11 +5,12 @@ import { ContentSection } from "@/features/catalog/components/ContentSection";
 import { HorizontalMediaRow } from "@/features/catalog/components/HorizontalMediaRow";
 import { ArtistCircleCardSkeleton } from "@/features/catalog/components/skeletons/ArtistCircleCardSkeleton";
 import { CatalogShelfSkeletonRow } from "@/features/catalog/components/skeletons/CatalogShelfSkeletonRow";
-import { CATALOG_SHELF_SKELETON_COUNT } from "@/features/catalog/constants";
+import { BROWSE_PATHS } from "@/features/browse/browse-paths";
+import { CATALOG_HOME_SHELF_LIMIT, CATALOG_SHELF_SKELETON_COUNT } from "@/features/catalog/constants";
 import { usePopularArtists } from "@/features/catalog/hooks/usePopularArtists";
 import { resolveCatalogMediaUrl } from "@/lib/catalog-media";
 
-const SECTION_LIMIT = 12;
+const SECTION_LIMIT = CATALOG_HOME_SHELF_LIMIT;
 const skeletonKeys = Array.from(
   { length: CATALOG_SHELF_SKELETON_COUNT },
   (_, index) => `artist-skeleton-${index}`,
@@ -19,7 +20,7 @@ export function PopularArtistsSection() {
   const { artists, loading, error } = usePopularArtists(SECTION_LIMIT);
 
   return (
-    <ContentSection title="Popular artists">
+    <ContentSection showAllHref={BROWSE_PATHS.popularArtists} title="Popular artists">
       {loading ? (
         <CatalogShelfSkeletonRow ariaLabel="Loading popular artists">
           {skeletonKeys.map((key) => (
