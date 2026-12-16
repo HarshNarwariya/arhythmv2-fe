@@ -8,6 +8,7 @@ import { MediaCardSkeleton } from "@/features/catalog/components/skeletons/Media
 import { BROWSE_PATHS } from "@/features/browse/browse-paths";
 import { CATALOG_HOME_SHELF_LIMIT, CATALOG_SHELF_SKELETON_COUNT } from "@/features/catalog/constants";
 import { usePopularAlbumsAndSingles } from "@/features/catalog/hooks/usePopularAlbumsAndSingles";
+import { usePlayer } from "@/features/player";
 import { resolveCatalogMediaUrl } from "@/lib/catalog-media";
 
 const SECTION_LIMIT = CATALOG_HOME_SHELF_LIMIT;
@@ -22,6 +23,7 @@ function formatArtistLine(artists: string[]) {
 
 export function PopularAlbumsAndSinglesSection() {
   const { albums, loading, error } = usePopularAlbumsAndSingles(SECTION_LIMIT);
+  const { playAlbum } = usePlayer();
 
   return (
     <ContentSection
@@ -51,6 +53,7 @@ export function PopularAlbumsAndSinglesSection() {
               imageUrl={resolveCatalogMediaUrl(album.thumbnail_300)}
               subtitle={formatArtistLine(album.artists)}
               title={album.title}
+              onPlay={() => void playAlbum(album.id, album.title)}
             />
           ))}
         </HorizontalMediaRow>

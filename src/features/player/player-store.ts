@@ -1,0 +1,284 @@
+import { create } from "zustand";
+
+import { catalogApi } from "@/features/catalog/api/catalog-api";
+import type { CatalogPlaybackSong } from "@/features/catalog/types";
+import {
+  mapPlaybackSongToPlayerTrack,
+  mapPlaybackSongsToPlayerTracks,
+} from "@/features/player/map-playback-song";
+import { playerAudioRef } from "@/features/player/player-audio-ref";
+import { requirePlaybackAuth } from "@/features/player/require-playback-auth";
+import type { PlayContext, PlayerTrack, RepeatMode } from "@/features/player/types";
+import { notifyApiError, notifyError } from "@/lib/notify";
+
+function pickShuffleIndex(length: number, currentIndex: number) {
+  if (length <= 1) {
+    return currentIndex;
+  }
+  let next = currentIndex;
+  while (next === currentIndex) {
+    next = Math.floor(Math.random() * length);
+  }
+  return next;
+}
+
+function queuePanelPatch(queue: PlayerTrack[], queueIndex: number) {
+  if (!queue[queueIndex]) {
+    return { queuePanelOpen: false as const };
+  }
+  return {};
+}
+
+type PlayerStoreState = {
+  queue: PlayerTrack[];
+  queueIndex: number;
+  isPlaying: boolean;
+  positionSeconds: number;
+  durationSeconds: number;
+  shuffle: boolean;
+  repeat: RepeatMode;
+  volume: number;
+  muted: boolean;
+  playContext: PlayContext | null;
+  queuePanelOpen: boolean;
+};
+
+type PlayerStoreActions = {
+  setQueuePanelOpen: (open: boolean) => void;
+  toggleQueuePanel: () => void;
+  loadQueue: (tracks: PlayerTrack[], startIndex: number, context: PlayContext | null) => void;
+  playPlaybackSongs: (
+    songs: CatalogPlaybackSong[],
+    options?: { startSongId?: number; context?: PlayContext },
+  ) => void;
+  playAlbum: (albumId: number, albumTitle: string, startSongId?: number) => Promise<void>;
+  playArtist: (artistId: number, artistName: string, startSongId?: number) => Promise<void>;
+  playSongById: (songId: number) => Promise<void>;
+  togglePlayPause: () => void;
+  seek: (seconds: number) => void;
+  playIndex: (index: number) => void;
+  playQueueIndex: (index: number) => void;
+  next: () => void;
+  previous: () => void;
+  setShuffle: (value: boolean) => void;
+  setRepeat: (mode: RepeatMode) => void;
+  setVolume: (value: number) => void;
+  setMuted: (value: boolean) => void;
+  setPositionSeconds: (seconds: number) => void;
+  setDurationSeconds: (seconds: number) => void;
+  setIsPlaying: (playing: boolean) => void;
+};
+
+export type PlayerStore = PlayerStoreState & PlayerStoreActions;
+
+export const usePlayerStore = create<PlayerStore>((set, get) => ({
+  queue: [],
+  queueIndex: 0,
+  isPlaying: false,
+  positionSeconds: 0,
+  durationSeconds: 0,
+  shuffle: false,
+  repeat: "off",
+  volume: 72,
+  muted: false,
+  playContext: null,
+  queuePanelOpen: false,
+
+  setQueuePanelOpen: (open) => set({ queuePanelOpen: open }),
+
+  toggleQueuePanel: () => {
+    const { queue, queueIndex, queuePanelOpen } = get();
+    if (queuePanelOpen) {
+      set({ queuePanelOpen: false });
+      return;
+    }
+    if (!queue[queueIndex]) {
+      return;
+    }
+    set({ queuePanelOpen: true });
+  },
+
+  loadQueue: (tracks, startIndex, context) => {
+    if (tracks.length === 0) {
+      notifyError("No playable tracks found.");
+      return;
+    }
+    const index = Math.max(0, Math.min(startIndex, tracks.length - 1));
+    set({
+      queue: tracks,
+      queueIndex: index,
+      playContext: context,
+      positionSeconds: 0,
+      isPlaying: true,
+      ...queuePanelPatch(tracks, index),
+    });
+  },
+
+  playPlaybackSongs: (songs, options) => {
+    if (!requirePlaybackAuth()) {
+      return;
+    }
+    const tracks = mapPlaybackSongsToPlayerTracks(songs);
+    const startIndex = options?.startSongId
+      ? tracks.findIndex((track) => track.id === options.startSongId)
+      : 0;
+    get().loadQueue(tracks, startIndex === -1 ? 0 : startIndex, options?.context ?? null);
+  },
+
+  playAlbum: async (albumId, albumTitle, startSongId) => {
+    if (!requirePlaybackAuth()) {
+      return;
+    }
+    try {
+      const { data } = await catalogApi.getAlbumTracks(albumId);
+      get().playPlaybackSongs(data.results, {
+        startSongId,
+        context: { type: "album", albumId, title: albumTitle },
+      });
+    } catch (error: unknown) {
+      notifyApiError(error, "Could not load album");
+    }
+  },
+
+  playArtist: async (artistId, artistName, startSongId) => {
+    if (!requirePlaybackAuth()) {
+      return;
+    }
+    try {
+      const { data } = await catalogApi.getArtistTracks(artistId);
+      get().playPlaybackSongs(data.results, {
+        startSongId,
+        context: { type: "artist", artistId, name: artistName },
+      });
+    } catch (error: unknown) {
+      notifyApiError(error, "Could not load artist");
+    }
+  },
+
+  playSongById: async (songId) => {
+    if (!requirePlaybackAuth()) {
+      return;
+    }
+    try {
+      const { data } = await catalogApi.getSong(songId);
+      const track = mapPlaybackSongToPlayerTrack(data);
+      if (!track) {
+        notifyError("Song file is not available.");
+        return;
+      }
+      get().loadQueue([track], 0, { type: "single" });
+    } catch (error: unknown) {
+      notifyApiError(error, "Could not play song");
+    }
+  },
+
+  togglePlayPause: () => {
+    const { queue, queueIndex, isPlaying } = get();
+    if (!queue[queueIndex]) {
+      return;
+    }
+    if (!isPlaying && !requirePlaybackAuth()) {
+      return;
+    }
+    set({ isPlaying: !isPlaying });
+  },
+
+  seek: (seconds) => {
+    const next = Math.max(0, seconds);
+    set({ positionSeconds: next });
+    if (playerAudioRef.current) {
+      playerAudioRef.current.currentTime = next;
+    }
+  },
+
+  playIndex: (index) => {
+    const { queue } = get();
+    if (index < 0 || index >= queue.length) {
+      set({ isPlaying: false, ...queuePanelPatch(queue, index) });
+      return;
+    }
+    set({
+      queueIndex: index,
+      positionSeconds: 0,
+      isPlaying: true,
+      ...queuePanelPatch(queue, index),
+    });
+  },
+
+  playQueueIndex: (index) => {
+    if (!requirePlaybackAuth()) {
+      return;
+    }
+    get().playIndex(index);
+  },
+
+  next: () => {
+    const { queue, queueIndex, repeat, shuffle } = get();
+    if (queue.length === 0) {
+      return;
+    }
+    if (repeat === "one") {
+      get().seek(0);
+      set({ isPlaying: true });
+      return;
+    }
+    if (shuffle) {
+      get().playIndex(pickShuffleIndex(queue.length, queueIndex));
+      return;
+    }
+    if (queueIndex < queue.length - 1) {
+      get().playIndex(queueIndex + 1);
+      return;
+    }
+    if (repeat === "all") {
+      get().playIndex(0);
+      return;
+    }
+    set({ isPlaying: false });
+  },
+
+  previous: () => {
+    const audio = playerAudioRef.current;
+    const { queue, queueIndex, repeat, shuffle } = get();
+    if (queue.length === 0) {
+      return;
+    }
+    if (audio && audio.currentTime > 3) {
+      get().seek(0);
+      return;
+    }
+    if (shuffle) {
+      get().playIndex(pickShuffleIndex(queue.length, queueIndex));
+      return;
+    }
+    if (queueIndex > 0) {
+      get().playIndex(queueIndex - 1);
+      return;
+    }
+    if (repeat === "all") {
+      get().playIndex(queue.length - 1);
+    }
+  },
+
+  setShuffle: (value) => set({ shuffle: value }),
+  setRepeat: (mode) => set({ repeat: mode }),
+
+  setVolume: (value) => {
+    const clamped = Math.max(0, Math.min(100, value));
+    if (clamped > 0) {
+      set({ volume: clamped, muted: false });
+      return;
+    }
+    set({ volume: clamped });
+  },
+
+  setMuted: (value) => set({ muted: value }),
+
+  setPositionSeconds: (seconds) => set({ positionSeconds: seconds }),
+  setDurationSeconds: (seconds) => set({ durationSeconds: seconds }),
+  setIsPlaying: (playing) => set({ isPlaying: playing }),
+}));
+
+export function selectCurrentTrack(state: PlayerStoreState): PlayerTrack | null {
+  return state.queue[state.queueIndex] ?? null;
+}

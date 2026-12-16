@@ -4,6 +4,7 @@ import clsx from "clsx";
 type PlayerSliderProps = {
   "aria-label": string;
   className?: string;
+  isDisabled?: boolean;
   maxValue: number;
   minValue?: number;
   step?: number;
@@ -14,6 +15,7 @@ type PlayerSliderProps = {
 export function PlayerSlider({
   "aria-label": ariaLabel,
   className,
+  isDisabled,
   maxValue,
   minValue = 0,
   step = 1,
@@ -24,6 +26,7 @@ export function PlayerSlider({
     <Slider
       aria-label={ariaLabel}
       className={clsx("player-slider", className)}
+      isDisabled={isDisabled}
       maxValue={maxValue}
       minValue={minValue}
       step={step}

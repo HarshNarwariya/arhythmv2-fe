@@ -22,10 +22,11 @@ export type PopularArtistsResponse = {
   results: CatalogArtistSummary[];
 };
 
-export type CatalogRecommendedSong = {
+export type CatalogPlaybackSong = {
   id: number;
-  title: string;
+  original_name: string;
   duration: number | null;
+  url: string;
   artists: string[];
   album_id: number;
   album_title: string;
@@ -33,6 +34,13 @@ export type CatalogRecommendedSong = {
   thumbnail_1200: string;
 };
 
+/** @deprecated Use CatalogPlaybackSong */
+export type CatalogRecommendedSong = CatalogPlaybackSong;
+
 export type RecommendedForTodayResponse = {
-  results: CatalogRecommendedSong[];
+  results: CatalogPlaybackSong[];
+};
+
+export type CatalogPlaybackSongListResponse = {
+  results: CatalogPlaybackSong[];
 };

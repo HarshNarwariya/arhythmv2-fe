@@ -2,7 +2,7 @@ import { useState } from "react";
 import { FcGoogle } from "react-icons/fc";
 import { FiSmartphone } from "react-icons/fi";
 import { Button, Input, Label, Link, TextField } from "@heroui/react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import { authApi } from "@/features/auth/api/auth-api";
 import { AuthDivider } from "@/features/auth/components/AuthDivider";
@@ -16,6 +16,8 @@ import { tokenStorage } from "@/lib/storage";
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const redirectTo = (location.state as { from?: string } | undefined)?.from ?? "/";
   const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -28,7 +30,7 @@ export default function LoginPage() {
       tokenStorage.setTokens(data.access, data.refresh);
       tokenStorage.setUser(data.user);
       notifyAuthChange();
-      navigate("/", { replace: true });
+      navigate(redirectTo, { replace: true });
     } catch (err) {
       notifyApiError(err, "Login failed");
     } finally {

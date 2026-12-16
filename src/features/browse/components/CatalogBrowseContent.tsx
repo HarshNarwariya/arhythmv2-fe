@@ -14,6 +14,8 @@ import {
 import { usePopularAlbumsAndSingles } from "@/features/catalog/hooks/usePopularAlbumsAndSingles";
 import { usePopularArtists } from "@/features/catalog/hooks/usePopularArtists";
 import { useRecommendedForToday } from "@/features/catalog/hooks/useRecommendedForToday";
+import { usePlayer } from "@/features/player";
+import { useIsAuthenticated } from "@/hooks/useIsAuthenticated";
 import { resolveCatalogMediaUrl } from "@/lib/catalog-media";
 
 type CatalogBrowseContentProps = {
@@ -36,7 +38,12 @@ export function CatalogBrowseContent({ sectionId }: CatalogBrowseContentProps) {
 
 function RecommendedForTodayBrowse() {
   const title = BROWSE_PAGE_TITLES.recommendedForToday;
-  const { songs, loading, error } = useRecommendedForToday(CATALOG_BROWSE_PAGE_LIMIT);
+  const isAuthenticated = useIsAuthenticated();
+  const { songs, loading, error } = useRecommendedForToday(
+    CATALOG_BROWSE_PAGE_LIMIT,
+    isAuthenticated,
+  );
+  const { playPlaybackSongs } = usePlayer();
 
   return (
     <BrowsePageLayout title={title}>
@@ -52,10 +59,16 @@ function RecommendedForTodayBrowse() {
             <MediaCard
               key={song.id}
               className={CATALOG_BROWSE_CARD_CLASS}
-              imageAlt={`${song.title} cover`}
+              imageAlt={`${song.original_name} cover`}
               imageUrl={resolveCatalogMediaUrl(song.thumbnail_300)}
               subtitle={formatArtistLine(song.artists)}
-              title={song.title}
+              title={song.original_name}
+              onPlay={() =>
+                playPlaybackSongs(songs, {
+                  startSongId: song.id,
+                  context: { type: "recommendations" },
+                })
+              }
             />
           ))}
         </CatalogMediaGrid>
@@ -67,6 +80,7 @@ function RecommendedForTodayBrowse() {
 function PopularAlbumsBrowse() {
   const title = BROWSE_PAGE_TITLES.popularAlbumsAndSingles;
   const { albums, loading, error } = usePopularAlbumsAndSingles(CATALOG_BROWSE_PAGE_LIMIT);
+  const { playAlbum } = usePlayer();
 
   return (
     <BrowsePageLayout title={title}>
@@ -86,6 +100,7 @@ function PopularAlbumsBrowse() {
               imageUrl={resolveCatalogMediaUrl(album.thumbnail_300)}
               subtitle={formatArtistLine(album.artists)}
               title={album.title}
+              onPlay={() => void playAlbum(album.id, album.title)}
             />
           ))}
         </CatalogMediaGrid>
@@ -97,6 +112,7 @@ function PopularAlbumsBrowse() {
 function PopularArtistsBrowse() {
   const title = BROWSE_PAGE_TITLES.popularArtists;
   const { artists, loading, error } = usePopularArtists(CATALOG_BROWSE_PAGE_LIMIT);
+  const { playArtist } = usePlayer();
 
   return (
     <BrowsePageLayout title={title}>
@@ -114,6 +130,7 @@ function PopularArtistsBrowse() {
               className={CATALOG_BROWSE_CARD_CLASS}
               imageUrl={resolveCatalogMediaUrl(artist.thumbnail_300)}
               name={artist.name}
+              onPlay={() => void playArtist(artist.id, artist.name)}
             />
           ))}
         </CatalogMediaGrid>

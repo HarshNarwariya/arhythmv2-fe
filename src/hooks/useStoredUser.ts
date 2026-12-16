@@ -10,13 +10,17 @@ export function notifyAuthChange() {
   }
 }
 
-function subscribe(onStoreChange: () => void) {
+export function subscribeToAuthStore(onStoreChange: () => void) {
   window.addEventListener(AUTH_CHANGE_EVENT, onStoreChange);
   window.addEventListener("storage", onStoreChange);
   return () => {
     window.removeEventListener(AUTH_CHANGE_EVENT, onStoreChange);
     window.removeEventListener("storage", onStoreChange);
   };
+}
+
+export function getAccessTokenSnapshot(): string {
+  return tokenStorage.getAccess() ?? "";
 }
 
 function getUserSnapshot(): string {
@@ -36,7 +40,7 @@ function parseUser(raw: string): StoredUser | null {
 }
 
 export function useStoredUser(): StoredUser | null {
-  const raw = useSyncExternalStore(subscribe, getUserSnapshot, () => "");
+  const raw = useSyncExternalStore(subscribeToAuthStore, getUserSnapshot, () => "");
   return parseUser(raw);
 }
 

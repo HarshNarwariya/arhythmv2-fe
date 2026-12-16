@@ -1,5 +1,5 @@
 import type { Selection } from "@heroui/react";
-import { Avatar, Button, Dropdown, Label, Separator } from "@heroui/react";
+import { Avatar, Dropdown, Label, Separator } from "@heroui/react";
 import { FiCheck, FiLogOut, FiMonitor, FiMoon, FiSun } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 
@@ -48,18 +48,15 @@ export function HeaderUserMenu() {
 
   return (
     <Dropdown>
-      <Dropdown.Trigger>
-        <Button
-          aria-label="Account menu"
-          className="size-9 min-w-9 rounded-full p-0"
-          variant="ghost"
-        >
-          <Avatar className="size-8" size="sm">
-            <Avatar.Fallback className="bg-accent text-background text-sm font-bold">
-              {usernameInitial(user.username)}
-            </Avatar.Fallback>
-          </Avatar>
-        </Button>
+      <Dropdown.Trigger
+        aria-label="Account menu"
+        className="hover:bg-default/40 size-9 min-w-9 rounded-full border-0 bg-transparent p-0"
+      >
+        <Avatar className="size-8" size="sm">
+          <Avatar.Fallback className="bg-accent text-background text-sm font-bold">
+            {usernameInitial(user.username)}
+          </Avatar.Fallback>
+        </Avatar>
       </Dropdown.Trigger>
       <Dropdown.Popover placement="bottom end">
         <Dropdown.Menu aria-label="Account" onAction={onMenuAction}>

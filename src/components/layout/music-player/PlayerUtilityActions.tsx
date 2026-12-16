@@ -1,5 +1,5 @@
 import { Button } from "@heroui/react";
-import { useState } from "react";
+import clsx from "clsx";
 import {
   LuAirplay,
   LuListMusic,
@@ -12,10 +12,20 @@ import {
 
 import { playerIconMdClass } from "@/components/layout/music-player/player-icon-styles";
 import { PlayerSlider } from "@/components/layout/music-player/PlayerSlider";
+import { usePlayer } from "@/features/player";
 
 export function PlayerUtilityActions() {
-  const [volume, setVolume] = useState(72);
-  const isMuted = volume === 0;
+  const {
+    currentTrack,
+    volume,
+    muted,
+    setVolume,
+    setMuted,
+    queuePanelOpen,
+    toggleQueuePanel,
+  } = usePlayer();
+  const isMuted = muted || volume === 0;
+  const queueActive = Boolean(currentTrack) && queuePanelOpen;
 
   return (
     <div className="flex flex-1 items-center justify-end gap-1 sm:gap-2">
@@ -29,13 +39,22 @@ export function PlayerUtilityActions() {
         <LuMicVocal aria-hidden className={playerIconMdClass} />
       </Button>
       <Button
+        aria-expanded={queueActive}
         aria-label="Queue"
-        className="hidden md:inline-flex"
+        className={clsx("relative hidden md:inline-flex", queueActive && "text-success")}
+        isDisabled={!currentTrack}
         isIconOnly
         size="sm"
         variant="ghost"
+        onPress={toggleQueuePanel}
       >
         <LuListMusic aria-hidden className={playerIconMdClass} />
+        {queueActive ? (
+          <span
+            aria-hidden
+            className="bg-success absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full"
+          />
+        ) : null}
       </Button>
       <Button
         aria-label="Connect to a device"
@@ -52,7 +71,7 @@ export function PlayerUtilityActions() {
           isIconOnly
           size="sm"
           variant="ghost"
-          onPress={() => setVolume(isMuted ? 72 : 0)}
+          onPress={() => setMuted(!isMuted)}
         >
           {isMuted ? (
             <LuVolumeX aria-hidden className={playerIconMdClass} />
@@ -64,7 +83,7 @@ export function PlayerUtilityActions() {
           aria-label="Volume"
           className="w-24 max-lg:hidden"
           maxValue={100}
-          value={volume}
+          value={isMuted ? 0 : volume}
           onChange={setVolume}
         />
       </div>

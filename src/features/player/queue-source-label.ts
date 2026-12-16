@@ -1,0 +1,21 @@
+import type { PlayContext } from "@/features/player/types";
+
+export function getQueueSourceLabel(context: PlayContext | null): string | null {
+  if (!context) {
+    return null;
+  }
+  switch (context.type) {
+    case "album":
+      return context.title;
+    case "artist":
+      return context.name;
+    case "playlist":
+      return context.title;
+    case "recommendations":
+      return "Recommended for today";
+    case "single":
+      return null;
+    default:
+      return null;
+  }
+}

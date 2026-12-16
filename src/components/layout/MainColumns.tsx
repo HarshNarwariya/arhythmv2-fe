@@ -15,27 +15,30 @@ type MainColumnsProps = {
   children: ReactNode;
   firstColumn?: ReactNode;
   lastColumn?: ReactNode;
+  showRightColumn?: boolean;
 };
 
 export function MainColumns({
   children,
   firstColumn,
   lastColumn,
+  showRightColumn = false,
 }: MainColumnsProps) {
   const { collapsed } = useLibrarySidebar();
   const leftWidth = collapsed
     ? LIBRARY_SIDEBAR_COLLAPSED_WIDTH_PX
     : LIBRARY_SIDEBAR_EXPANDED_WIDTH_PX;
 
+  const rightColumnClass = showRightColumn
+    ? collapsed
+      ? "lg:grid-cols-[72px_minmax(0,1fr)_minmax(0,280px)]"
+      : "lg:grid-cols-[minmax(0,338px)_minmax(0,1fr)_minmax(0,280px)]"
+    : collapsed
+      ? "lg:grid-cols-[72px_minmax(0,1fr)]"
+      : "lg:grid-cols-[minmax(0,338px)_minmax(0,1fr)]";
+
   return (
-    <div
-      className={clsx(
-        "grid min-h-0 flex-1 grid-cols-1",
-        collapsed
-          ? "lg:grid-cols-[72px_minmax(0,1fr)_minmax(0,280px)]"
-          : "lg:grid-cols-[minmax(0,338px)_minmax(0,1fr)_minmax(0,280px)]",
-      )}
-    >
+    <div className={clsx("grid min-h-0 flex-1 grid-cols-1", rightColumnClass)}>
       <aside
         aria-label="Library"
         className="border-separator hidden min-h-0 overflow-auto border-r lg:block"
@@ -45,16 +48,21 @@ export function MainColumns({
       </aside>
       <section
         aria-label="Main content"
-        className="@container/main border-separator min-h-0 min-w-0 overflow-auto lg:border-r"
+        className={clsx(
+          "@container/main border-separator min-h-0 min-w-0 overflow-auto",
+          showRightColumn && "lg:border-r",
+        )}
       >
         {children}
       </section>
-      <aside
-        aria-label="Now playing details"
-        className="border-separator hidden min-h-0 max-w-[280px] overflow-auto lg:block"
-      >
-        {lastColumn}
-      </aside>
+      {showRightColumn ? (
+        <aside
+          aria-label="Queue"
+          className="border-separator hidden min-h-0 max-w-[280px] overflow-hidden lg:block"
+        >
+          {lastColumn}
+        </aside>
+      ) : null}
     </div>
   );
 }

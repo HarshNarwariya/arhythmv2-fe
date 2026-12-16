@@ -8,6 +8,7 @@ import { CatalogShelfSkeletonRow } from "@/features/catalog/components/skeletons
 import { BROWSE_PATHS } from "@/features/browse/browse-paths";
 import { CATALOG_HOME_SHELF_LIMIT, CATALOG_SHELF_SKELETON_COUNT } from "@/features/catalog/constants";
 import { usePopularArtists } from "@/features/catalog/hooks/usePopularArtists";
+import { usePlayer } from "@/features/player";
 import { resolveCatalogMediaUrl } from "@/lib/catalog-media";
 
 const SECTION_LIMIT = CATALOG_HOME_SHELF_LIMIT;
@@ -18,6 +19,7 @@ const skeletonKeys = Array.from(
 
 export function PopularArtistsSection() {
   const { artists, loading, error } = usePopularArtists(SECTION_LIMIT);
+  const { playArtist } = usePlayer();
 
   return (
     <ContentSection showAllHref={BROWSE_PATHS.popularArtists} title="Popular artists">
@@ -42,6 +44,7 @@ export function PopularArtistsSection() {
               key={artist.id}
               imageUrl={resolveCatalogMediaUrl(artist.thumbnail_300)}
               name={artist.name}
+              onPlay={() => void playArtist(artist.id, artist.name)}
             />
           ))}
         </HorizontalMediaRow>

@@ -21,3 +21,10 @@ export function resolveCatalogMediaUrl(
   const path = trimmed.startsWith("/") ? trimmed.slice(1) : trimmed;
   return `${CATALOG_MEDIA_CDN_BASE}/${path}`;
 }
+
+/** Resolve a song `url` field from the API to a playable audio URL. */
+export function resolveCatalogAudioUrl(
+  relativePath: string | null | undefined,
+): string | undefined {
+  return resolveCatalogMediaUrl(relativePath);
+}

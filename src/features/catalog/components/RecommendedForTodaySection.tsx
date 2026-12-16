@@ -8,6 +8,8 @@ import { MediaCardSkeleton } from "@/features/catalog/components/skeletons/Media
 import { BROWSE_PATHS } from "@/features/browse/browse-paths";
 import { CATALOG_HOME_SHELF_LIMIT, CATALOG_SHELF_SKELETON_COUNT } from "@/features/catalog/constants";
 import { useRecommendedForToday } from "@/features/catalog/hooks/useRecommendedForToday";
+import { usePlayer } from "@/features/player";
+import { useIsAuthenticated } from "@/hooks/useIsAuthenticated";
 import { resolveCatalogMediaUrl } from "@/lib/catalog-media";
 
 const SECTION_LIMIT = CATALOG_HOME_SHELF_LIMIT;
@@ -22,7 +24,13 @@ function formatArtistLine(artists: string[]) {
 }
 
 export function RecommendedForTodaySection() {
-  const { songs, loading, error } = useRecommendedForToday(SECTION_LIMIT);
+  const isAuthenticated = useIsAuthenticated();
+  const { songs, loading, error } = useRecommendedForToday(SECTION_LIMIT, isAuthenticated);
+  const { playPlaybackSongs } = usePlayer();
+
+  if (!isAuthenticated) {
+    return null;
+  }
 
   return (
     <ContentSection showAllHref={BROWSE_PATHS.recommendedForToday} title="Recommended for today">
@@ -45,10 +53,16 @@ export function RecommendedForTodaySection() {
           {songs.map((song) => (
             <MediaCard
               key={song.id}
-              imageAlt={`${song.title} cover`}
+              imageAlt={`${song.original_name} cover`}
               imageUrl={resolveCatalogMediaUrl(song.thumbnail_300)}
               subtitle={formatArtistLine(song.artists)}
-              title={song.title}
+              title={song.original_name}
+              onPlay={() =>
+                playPlaybackSongs(songs, {
+                  startSongId: song.id,
+                  context: { type: "recommendations" },
+                })
+              }
             />
           ))}
         </HorizontalMediaRow>

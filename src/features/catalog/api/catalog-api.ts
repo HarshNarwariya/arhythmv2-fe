@@ -1,5 +1,7 @@
 import { apiClient } from "@/api/client";
 import type {
+  CatalogPlaybackSong,
+  CatalogPlaybackSongListResponse,
   PopularAlbumsAndSinglesResponse,
   PopularArtistsResponse,
   RecommendedForTodayResponse,
@@ -22,6 +24,21 @@ export const catalogApi = {
   getRecommendedForToday(limit = 12) {
     return apiClient.get<RecommendedForTodayResponse>(
       `${CATALOG_PREFIX}/recommended-for-today/`,
+      { params: { limit } },
+    );
+  },
+  getSong(songId: number) {
+    return apiClient.get<CatalogPlaybackSong>(`${CATALOG_PREFIX}/songs/${songId}/`);
+  },
+  getAlbumTracks(albumId: number, limit = 200) {
+    return apiClient.get<CatalogPlaybackSongListResponse>(
+      `${CATALOG_PREFIX}/albums/${albumId}/tracks/`,
+      { params: { limit } },
+    );
+  },
+  getArtistTracks(artistId: number, limit = 200) {
+    return apiClient.get<CatalogPlaybackSongListResponse>(
+      `${CATALOG_PREFIX}/artists/${artistId}/tracks/`,
       { params: { limit } },
     );
   },

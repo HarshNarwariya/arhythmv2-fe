@@ -10,14 +10,20 @@ type State = {
   error: string | null;
 };
 
-export function useRecommendedForToday(limit = 12) {
+export function useRecommendedForToday(limit = 12, enabled = true) {
   const [state, setState] = useState<State>({
     songs: [],
-    loading: true,
+    loading: enabled,
     error: null,
   });
 
   useEffect(() => {
+    if (!enabled) {
+      setState({ songs: [], loading: false, error: null });
+      return;
+    }
+
+    setState((previous) => ({ ...previous, loading: true, error: null }));
     let cancelled = false;
 
     void catalogApi
@@ -44,7 +50,7 @@ export function useRecommendedForToday(limit = 12) {
     return () => {
       cancelled = true;
     };
-  }, [limit]);
+  }, [enabled, limit]);
 
   return state;
 }
