@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@heroui/react";
 import { FiMenu, FiX } from "react-icons/fi";
+import { useLocation } from "react-router-dom";
 
 import { HeaderAuthActions } from "@/components/layout/header/HeaderAuthActions";
 import { HeaderNavLinks } from "@/components/layout/header/HeaderNavLinks";
@@ -12,31 +13,65 @@ type HeaderMobileMenuProps = {
 
 export function HeaderMobileMenu({ className }: HeaderMobileMenuProps) {
   const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
 
   const close = () => setOpen(false);
 
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [open]);
+
   return (
-    <div className={className}>
-      <Button
-        aria-expanded={open}
-        aria-label={open ? "Close menu" : "Open menu"}
-        className="min-w-9"
-        size="sm"
-        variant="ghost"
-        onPress={() => setOpen((value) => !value)}
-      >
-        {open ? <FiX aria-hidden className="size-5" /> : <FiMenu aria-hidden className="size-5" />}
-      </Button>
+    <>
+      <div className={className}>
+        <Button
+          aria-expanded={open}
+          aria-label={open ? "Close menu" : "Open menu"}
+          className="min-w-9"
+          size="sm"
+          variant="ghost"
+          onPress={() => setOpen((value) => !value)}
+        >
+          {open ? (
+            <FiX aria-hidden className="size-5" />
+          ) : (
+            <FiMenu aria-hidden className="size-5" />
+          )}
+        </Button>
+      </div>
 
       {open ? (
-        <div className="border-separator bg-background absolute inset-x-0 top-full border-b px-4 py-4 shadow-lg">
-          <div className="flex flex-col gap-4">
-            <HeaderSearch />
-            <HeaderNavLinks layout="column" onNavigate={close} />
-            <HeaderAuthActions compact />
+        <>
+          <button
+            aria-label="Close menu"
+            className="bg-background/60 fixed inset-0 top-16 z-40 sm:hidden"
+            type="button"
+            onClick={close}
+          />
+          <div
+            className="border-separator bg-background fixed inset-x-0 top-16 z-50 max-h-[calc(100dvh-4rem)] overflow-y-auto border-b px-4 py-4 shadow-lg sm:hidden"
+            role="dialog"
+            aria-label="Mobile navigation"
+          >
+            <div className="mx-auto flex w-full max-w-lg flex-col gap-5">
+              <HeaderSearch className="flex w-full" />
+              <HeaderNavLinks layout="column" onNavigate={close} />
+              <HeaderAuthActions compact className="w-full justify-start" />
+            </div>
           </div>
-        </div>
+        </>
       ) : null}
-    </div>
+    </>
   );
 }

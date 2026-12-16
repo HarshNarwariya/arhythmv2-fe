@@ -14,7 +14,7 @@ export function AppHeader() {
         <div className="ml-auto flex items-center gap-2 md:gap-4">
           <HeaderNavLinks className="hidden lg:flex" />
           <HeaderAuthActions className="hidden sm:flex" />
-          <HeaderMobileMenu className="relative sm:hidden" />
+          <HeaderMobileMenu className="sm:hidden" />
         </div>
       </div>
     </header>
