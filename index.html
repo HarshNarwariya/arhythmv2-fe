@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ARHYTHM</title>
+    <meta key="title" content="ARHYTHM" property="og:title" />
+    <meta content="Music catalog — albums, artists, and songs." property="og:description" />
+    <meta content="Music catalog — albums, artists, and songs." name="description" />
+    <meta
+      key="viewport"
+      content="viewport-fit=cover, width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+      name="viewport"
+    />
+    <link
+      data-arhythm-favicon="true"
+      href="/favicon-light.svg"
+      rel="icon"
+      type="image/svg+xml"
+    />
+    <script>
+      (function () {
+        var key = "heroui-theme";
+        var stored = localStorage.getItem(key) || "system";
+        var resolved = stored;
+        if (stored === "system") {
+          resolved = window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
+        }
+        document.documentElement.classList.add(resolved);
+        document.documentElement.setAttribute("data-theme", resolved);
+        var icon = document.querySelector('link[data-arhythm-favicon="true"]');
+        if (icon) {
+          icon.href = resolved === "dark" ? "/favicon-dark.svg" : "/favicon-light.svg";
+        }
+      })();
+    </script>
+  </head>
+  <body class="bg-background text-foreground antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
