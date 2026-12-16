@@ -1,0 +1,1 @@
+export { MainContentFooter } from "@/components/layout/main-footer/MainContentFooter";

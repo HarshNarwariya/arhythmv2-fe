@@ -1,0 +1,56 @@
+import { Typography } from "@heroui/react";
+
+import { ArtistCircleCard } from "@/features/catalog/components/ArtistCircleCard";
+import { ContentSection } from "@/features/catalog/components/ContentSection";
+import { HorizontalMediaRow } from "@/features/catalog/components/HorizontalMediaRow";
+import { ArtistCircleCardSkeleton } from "@/features/catalog/components/skeletons/ArtistCircleCardSkeleton";
+import { CatalogShelfSkeletonRow } from "@/features/catalog/components/skeletons/CatalogShelfSkeletonRow";
+import { CATALOG_SHELF_SKELETON_COUNT } from "@/features/catalog/constants";
+import { usePopularArtists } from "@/features/catalog/hooks/usePopularArtists";
+import { resolveCatalogMediaUrl } from "@/lib/catalog-media";
+
+const SECTION_LIMIT = 12;
+const skeletonKeys = Array.from(
+  { length: CATALOG_SHELF_SKELETON_COUNT },
+  (_, index) => `artist-skeleton-${index}`,
+);
+
+export function PopularArtistsSection() {
+  const { artists, loading, error } = usePopularArtists(SECTION_LIMIT);
+
+  return (
+    <ContentSection title="Popular artists">
+      {loading ? (
+        <CatalogShelfSkeletonRow ariaLabel="Loading popular artists">
+          {skeletonKeys.map((key) => (
+            <ArtistCircleCardSkeleton key={key} />
+          ))}
+        </CatalogShelfSkeletonRow>
+      ) : null}
+
+      {!loading && error ? (
+        <Typography className="text-danger" type="body-sm">
+          {error}
+        </Typography>
+      ) : null}
+
+      {!loading && !error && artists.length > 0 ? (
+        <HorizontalMediaRow ariaLabel="Popular artists">
+          {artists.map((artist) => (
+            <ArtistCircleCard
+              key={artist.id}
+              imageUrl={resolveCatalogMediaUrl(artist.thumbnail_300)}
+              name={artist.name}
+            />
+          ))}
+        </HorizontalMediaRow>
+      ) : null}
+
+      {!loading && !error && artists.length === 0 ? (
+        <Typography className="text-muted" type="body-sm">
+          No artists yet.
+        </Typography>
+      ) : null}
+    </ContentSection>
+  );
+}

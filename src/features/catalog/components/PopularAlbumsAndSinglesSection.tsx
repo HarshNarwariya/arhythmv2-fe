@@ -1,0 +1,62 @@
+import { Typography } from "@heroui/react";
+
+import { ContentSection } from "@/features/catalog/components/ContentSection";
+import { HorizontalMediaRow } from "@/features/catalog/components/HorizontalMediaRow";
+import { MediaCard } from "@/features/catalog/components/MediaCard";
+import { CatalogShelfSkeletonRow } from "@/features/catalog/components/skeletons/CatalogShelfSkeletonRow";
+import { MediaCardSkeleton } from "@/features/catalog/components/skeletons/MediaCardSkeleton";
+import { CATALOG_SHELF_SKELETON_COUNT } from "@/features/catalog/constants";
+import { usePopularAlbumsAndSingles } from "@/features/catalog/hooks/usePopularAlbumsAndSingles";
+import { resolveCatalogMediaUrl } from "@/lib/catalog-media";
+
+const SECTION_LIMIT = 12;
+const skeletonKeys = Array.from(
+  { length: CATALOG_SHELF_SKELETON_COUNT },
+  (_, index) => `album-skeleton-${index}`,
+);
+
+function formatArtistLine(artists: string[]) {
+  return artists.join(", ");
+}
+
+export function PopularAlbumsAndSinglesSection() {
+  const { albums, loading, error } = usePopularAlbumsAndSingles(SECTION_LIMIT);
+
+  return (
+    <ContentSection title="Popular albums and singles">
+      {loading ? (
+        <CatalogShelfSkeletonRow ariaLabel="Loading popular albums and singles">
+          {skeletonKeys.map((key) => (
+            <MediaCardSkeleton key={key} />
+          ))}
+        </CatalogShelfSkeletonRow>
+      ) : null}
+
+      {!loading && error ? (
+        <Typography className="text-danger" type="body-sm">
+          {error}
+        </Typography>
+      ) : null}
+
+      {!loading && !error && albums.length > 0 ? (
+        <HorizontalMediaRow ariaLabel="Popular albums and singles">
+          {albums.map((album) => (
+            <MediaCard
+              key={album.id}
+              imageAlt={`${album.title} cover`}
+              imageUrl={resolveCatalogMediaUrl(album.thumbnail_300)}
+              subtitle={formatArtistLine(album.artists)}
+              title={album.title}
+            />
+          ))}
+        </HorizontalMediaRow>
+      ) : null}
+
+      {!loading && !error && albums.length === 0 ? (
+        <Typography className="text-muted" type="body-sm">
+          No albums yet.
+        </Typography>
+      ) : null}
+    </ContentSection>
+  );
+}
