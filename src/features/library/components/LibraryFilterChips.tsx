@@ -1,6 +1,6 @@
 import { Chip } from "@heroui/react";
 
-import { LIBRARY_FILTERS } from "@/features/library/data/mock-library";
+import { LIBRARY_FILTERS } from "@/features/library/data/library-filters";
 import type { LibraryFilterId } from "@/features/library/types";
 
 type LibraryFilterChipsProps = {

@@ -44,3 +44,15 @@ export type RecommendedForTodayResponse = {
 export type CatalogPlaybackSongListResponse = {
   results: CatalogPlaybackSong[];
 };
+
+export type CatalogPlaylistDetail = {
+  id: number;
+  name: string;
+  privacy_type: string;
+  owner_name: string;
+  thumbnail_300: string;
+  song_count: number;
+  total_duration_seconds: number | null;
+  created_at: string;
+  updated_at: string;
+};

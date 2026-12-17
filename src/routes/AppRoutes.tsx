@@ -8,7 +8,9 @@ import VerifyRegistrationPage from "@/features/auth/pages/VerifyRegistrationPage
 import { AppShell } from "@/layouts/AppShell";
 import CatalogBrowsePage from "@/pages/CatalogBrowsePage";
 import IndexPage from "@/pages/index";
+import LibraryPlaylistsPage from "@/pages/LibraryPlaylistsPage";
 import NotFoundPage from "@/pages/NotFoundPage";
+import PlaylistDetailPage from "@/pages/PlaylistDetailPage";
 
 export function AppRoutes() {
   return (
@@ -16,6 +18,8 @@ export function AppRoutes() {
       <Route element={<AppShell />}>
         <Route element={<IndexPage />} path="/" />
         <Route element={<CatalogBrowsePage />} path="/browse/:section" />
+        <Route element={<LibraryPlaylistsPage />} path="/library/playlists" />
+        <Route element={<PlaylistDetailPage />} path="/playlist/:id" />
         <Route element={<NotFoundPage />} path="*" />
       </Route>
       <Route element={<LoginPage />} path="/auth/login" />

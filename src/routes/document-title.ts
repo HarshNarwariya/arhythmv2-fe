@@ -11,6 +11,7 @@ const ROUTE_PAGE_TITLES: Record<string, string> = {
   "/auth/register": "Sign up",
   "/auth/verify-registration": "Verify email",
   "/auth/forgot-password": "Forgot password",
+  "/library/playlists": "Your playlists",
 };
 
 export function formatDocumentTitle(pageTitle: string) {

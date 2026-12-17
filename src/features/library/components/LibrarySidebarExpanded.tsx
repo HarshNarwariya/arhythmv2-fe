@@ -5,7 +5,7 @@ import { LibrarySidebarHeader } from "@/features/library/components/LibrarySideb
 
 export function LibrarySidebarExpanded() {
   return (
-    <div className="bg-surface/40 flex h-full flex-col gap-4 rounded-tr-lg p-4">
+    <div className="bg-surface/40 flex h-full min-h-0 flex-col gap-4 rounded-tr-lg p-4">
       <LibrarySidebarHeader />
       <LibraryFilterChips activeFilter="playlists" />
       <LibraryListToolbar />

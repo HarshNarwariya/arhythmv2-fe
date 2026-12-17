@@ -53,6 +53,7 @@ type PlayerStoreActions = {
   ) => void;
   playAlbum: (albumId: number, albumTitle: string, startSongId?: number) => Promise<void>;
   playArtist: (artistId: number, artistName: string, startSongId?: number) => Promise<void>;
+  playPlaylist: (playlistId: number, playlistTitle: string, startSongId?: number) => Promise<void>;
   playSongById: (songId: number) => Promise<void>;
   togglePlayPause: () => void;
   seek: (seconds: number) => void;
@@ -152,6 +153,25 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
       });
     } catch (error: unknown) {
       notifyApiError(error, "Could not load artist");
+    }
+  },
+
+  playPlaylist: async (playlistId, playlistTitle, startSongId) => {
+    if (!requirePlaybackAuth()) {
+      return;
+    }
+    try {
+      const { data } = await catalogApi.getPlaylistTracks(playlistId);
+      get().playPlaybackSongs(data.results, {
+        startSongId,
+        context: {
+          type: "playlist",
+          playlistId: String(playlistId),
+          title: playlistTitle,
+        },
+      });
+    } catch (error: unknown) {
+      notifyApiError(error, "Could not load playlist");
     }
   },
 

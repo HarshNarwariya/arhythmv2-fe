@@ -3,10 +3,27 @@ import { FiMusic } from "react-icons/fi";
 
 type LibraryThumbnailProps = {
   className?: string;
+  imageUrl?: string;
   label?: string;
 };
 
-export function LibraryThumbnail({ className, label = "Playlist cover" }: LibraryThumbnailProps) {
+export function LibraryThumbnail({
+  className,
+  imageUrl,
+  label = "Playlist cover",
+}: LibraryThumbnailProps) {
+  if (imageUrl) {
+    return (
+      <img
+        alt=""
+        className={clsx("size-12 shrink-0 rounded-md object-cover shadow-sm", className)}
+        height={48}
+        src={imageUrl}
+        width={48}
+      />
+    );
+  }
+
   return (
     <div
       aria-hidden={label ? undefined : true}
