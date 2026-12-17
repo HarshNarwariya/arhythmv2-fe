@@ -2,6 +2,7 @@ import { apiClient } from "@/api/client";
 import type {
   CatalogPlaybackSong,
   CatalogPlaybackSongListResponse,
+  CatalogArtistSummary,
   CatalogPlaylistDetail,
   PopularAlbumsAndSinglesResponse,
   PopularArtistsResponse,
@@ -16,6 +17,9 @@ export const catalogApi = {
       `${CATALOG_PREFIX}/popular-albums-and-singles/`,
       { params: { limit } },
     );
+  },
+  getArtist(artistId: number) {
+    return apiClient.get<CatalogArtistSummary>(`${CATALOG_PREFIX}/artists/${artistId}/`);
   },
   getPopularArtists(limit = 12) {
     return apiClient.get<PopularArtistsResponse>(`${CATALOG_PREFIX}/popular-artists/`, {

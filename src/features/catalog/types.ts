@@ -28,6 +28,7 @@ export type CatalogPlaybackSong = {
   duration: number | null;
   url: string;
   artists: string[];
+  artist_ids: number[];
   album_id: number;
   album_title: string;
   thumbnail_300: string;

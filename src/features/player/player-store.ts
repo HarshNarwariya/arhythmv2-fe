@@ -41,11 +41,14 @@ type PlayerStoreState = {
   muted: boolean;
   playContext: PlayContext | null;
   queuePanelOpen: boolean;
+  fullscreenOpen: boolean;
 };
 
 type PlayerStoreActions = {
   setQueuePanelOpen: (open: boolean) => void;
   toggleQueuePanel: () => void;
+  setFullscreenOpen: (open: boolean) => void;
+  toggleFullscreen: () => void;
   loadQueue: (tracks: PlayerTrack[], startIndex: number, context: PlayContext | null) => void;
   playPlaybackSongs: (
     songs: CatalogPlaybackSong[],
@@ -84,8 +87,24 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
   muted: false,
   playContext: null,
   queuePanelOpen: false,
+  fullscreenOpen: false,
 
   setQueuePanelOpen: (open) => set({ queuePanelOpen: open }),
+
+  setFullscreenOpen: (open) => {
+    set({ fullscreenOpen: open });
+    if (open) {
+      set({ queuePanelOpen: false });
+    }
+  },
+
+  toggleFullscreen: () => {
+    const { queue, queueIndex, fullscreenOpen } = get();
+    if (!queue[queueIndex] && !fullscreenOpen) {
+      return;
+    }
+    get().setFullscreenOpen(!fullscreenOpen);
+  },
 
   toggleQueuePanel: () => {
     const { queue, queueIndex, queuePanelOpen } = get();

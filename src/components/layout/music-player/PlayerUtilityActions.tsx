@@ -22,7 +22,9 @@ export function PlayerUtilityActions() {
     setVolume,
     setMuted,
     queuePanelOpen,
+    fullscreenOpen,
     toggleQueuePanel,
+    toggleFullscreen,
   } = usePlayer();
   const isMuted = muted || volume === 0;
   const queueActive = Boolean(currentTrack) && queuePanelOpen;
@@ -96,7 +98,16 @@ export function PlayerUtilityActions() {
       >
         <LuPictureInPicture2 aria-hidden className={playerIconMdClass} />
       </Button>
-      <Button aria-label="Full screen" className="hidden sm:inline-flex" isIconOnly size="sm" variant="ghost">
+      <Button
+        aria-expanded={fullscreenOpen}
+        aria-label="Full screen"
+        className="hidden sm:inline-flex"
+        isDisabled={!currentTrack}
+        isIconOnly
+        size="sm"
+        variant="ghost"
+        onPress={toggleFullscreen}
+      >
         <LuMaximize2 aria-hidden className={playerIconMdClass} />
       </Button>
     </div>
