@@ -8,10 +8,23 @@ import type {
   PopularArtistsResponse,
   RecommendedForTodayResponse,
 } from "@/features/catalog/types";
+import type { CatalogSearchResponse } from "@/features/search/types";
 
 const CATALOG_PREFIX = "/catalog";
 
+export type CatalogSearchParams = {
+  q?: string;
+  actor_id?: number;
+  language_id?: number;
+  limit?: number;
+};
+
 export const catalogApi = {
+  search(params: CatalogSearchParams) {
+    return apiClient.get<CatalogSearchResponse>(`${CATALOG_PREFIX}/search/`, {
+      params,
+    });
+  },
   getPopularAlbumsAndSingles(limit = 12) {
     return apiClient.get<PopularAlbumsAndSinglesResponse>(
       `${CATALOG_PREFIX}/popular-albums-and-singles/`,

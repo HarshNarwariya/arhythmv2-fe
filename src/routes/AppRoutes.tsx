@@ -11,6 +11,7 @@ import IndexPage from "@/pages/index";
 import LibraryPlaylistsPage from "@/pages/LibraryPlaylistsPage";
 import NotFoundPage from "@/pages/NotFoundPage";
 import PlaylistDetailPage from "@/pages/PlaylistDetailPage";
+import SearchPage from "@/pages/SearchPage";
 
 export function AppRoutes() {
   return (
@@ -20,6 +21,7 @@ export function AppRoutes() {
         <Route element={<CatalogBrowsePage />} path="/browse/:section" />
         <Route element={<LibraryPlaylistsPage />} path="/library/playlists" />
         <Route element={<PlaylistDetailPage />} path="/playlist/:id" />
+        <Route element={<SearchPage />} path="/search" />
         <Route element={<NotFoundPage />} path="*" />
       </Route>
       <Route element={<LoginPage />} path="/auth/login" />
