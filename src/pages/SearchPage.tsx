@@ -12,7 +12,9 @@ import {
 import { SearchFilterChips } from "@/features/search/components/SearchFilterChips";
 import { SearchResultsList } from "@/features/search/components/SearchResultsList";
 import { SearchTopHitCard } from "@/features/search/components/SearchTopHitCard";
+import { useDebouncedValue } from "@/features/search/hooks/useDebouncedValue";
 import { parseSearchFilter } from "@/features/search/search-filters";
+import { useSearchDraftStore } from "@/features/search/search-draft-store";
 import type { CatalogSearchResponse } from "@/features/search/types";
 
 const SEARCH_PAGE_LIMIT = 24;
@@ -20,10 +22,20 @@ const SEARCH_PAGE_LIMIT = 24;
 export default function SearchPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const query = searchParams.get("q")?.trim() ?? "";
+  const urlQuery = searchParams.get("q")?.trim() ?? "";
+  const draft = useSearchDraftStore((state) => state.draft);
+  const setDraft = useSearchDraftStore((state) => state.setDraft);
+  const debouncedDraft = useDebouncedValue(draft, 280);
+  const query = debouncedDraft.trim() || urlQuery;
   const actorId = searchParams.get("actor_id");
   const languageId = searchParams.get("language_id");
   const filter = parseSearchFilter(searchParams.get("filter"));
+
+  useEffect(() => {
+    if (urlQuery && !draft) {
+      setDraft(urlQuery);
+    }
+  }, [draft, setDraft, urlQuery]);
 
   const { playAlbum, playArtist, playSongById } = usePlayer();
   const [data, setData] = useState<CatalogSearchResponse | null>(null);

@@ -26,6 +26,7 @@ import { usePlayer } from "@/features/player/use-player";
 import { buildSearchSuggestions } from "@/features/search/build-search-suggestions";
 import { SearchMatchText } from "@/features/search/components/SearchMatchText";
 import { useDebouncedValue } from "@/features/search/hooks/useDebouncedValue";
+import { useSearchDraftStore } from "@/features/search/search-draft-store";
 import { EMPTY_SEARCH_PATH, hasSearchQuery, searchResultsPath } from "@/features/search/search-paths";
 import {
   searchDropdownHintClass,
@@ -121,14 +122,14 @@ export function HeaderSearch({ className }: HeaderSearchProps) {
   const listboxId = useId();
   const navigate = useNavigate();
   const location = useLocation();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const onSearchRoute = location.pathname === "/search";
   const headerDropdownEnabled = !onSearchRoute;
-  const urlQuery = onSearchRoute ? (searchParams.get("q") ?? "") : null;
 
   const { playSongById } = usePlayer();
+  const setSearchDraft = useSearchDraftStore((state) => state.setDraft);
 
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -142,31 +143,65 @@ export function HeaderSearch({ className }: HeaderSearchProps) {
     [debouncedQuery],
   );
 
+  const urlQParam = searchParams.get("q") ?? "";
+
+  const handleQueryChange = useCallback(
+    (value: string) => {
+      setQuery(value);
+      if (onSearchRoute) {
+        setSearchDraft(value);
+      }
+    },
+    [onSearchRoute, setSearchDraft],
+  );
+
+  const wasOnSearchRouteRef = useRef(onSearchRoute);
   useEffect(() => {
-    if (urlQuery === null) {
+    const enteredSearch = onSearchRoute && !wasOnSearchRouteRef.current;
+    wasOnSearchRouteRef.current = onSearchRoute;
+    if (enteredSearch) {
+      const initial = searchParams.get("q") ?? "";
+      setQuery(initial);
+      setSearchDraft(initial);
+    }
+  }, [onSearchRoute, searchParams, setSearchDraft]);
+
+  useEffect(() => {
+    if (!onSearchRoute) {
       return;
     }
-    setQuery(urlQuery);
-  }, [urlQuery]);
+    if (inputRef.current === document.activeElement) {
+      return;
+    }
+    const fromUrl = urlQParam;
+    if (fromUrl !== query) {
+      setQuery(fromUrl);
+      setSearchDraft(fromUrl);
+    }
+  }, [onSearchRoute, query, setSearchDraft, urlQParam]);
 
   useEffect(() => {
     if (!onSearchRoute) {
       return;
     }
     const trimmed = debouncedQuery.trim();
-    const current = (searchParams.get("q") ?? "").trim();
-    if (trimmed === current) {
-      return;
-    }
-    if (!hasSearchQuery(trimmed)) {
-      if (hasSearchQuery(current)) {
-        navigate(EMPTY_SEARCH_PATH, { replace: true });
-      }
-      return;
-    }
-    const filter = parseSearchFilter(searchParams.get("filter"));
-    navigate(searchResultsPath(trimmed, filter), { replace: true });
-  }, [debouncedQuery, navigate, onSearchRoute, searchParams]);
+    setSearchParams(
+      (current) => {
+        const currentQ = (current.get("q") ?? "").trim();
+        if (trimmed === currentQ) {
+          return current;
+        }
+        const next = new URLSearchParams(current);
+        if (trimmed) {
+          next.set("q", trimmed);
+        } else {
+          next.delete("q");
+        }
+        return next;
+      },
+      { replace: true },
+    );
+  }, [debouncedQuery, onSearchRoute, setSearchParams]);
 
   const menuItems = useMemo(() => {
     if (!results) {
@@ -345,7 +380,7 @@ export function HeaderSearch({ className }: HeaderSearchProps) {
         className="w-full min-w-0"
         name="search"
         value={query}
-        onChange={setQuery}
+        onChange={handleQueryChange}
       >
         <InputGroup className={searchFieldGroupClass} variant="secondary">
           <InputGroup.Prefix className="text-muted flex items-center ps-3 pe-1">
@@ -397,7 +432,7 @@ export function HeaderSearch({ className }: HeaderSearchProps) {
                 }
                 type="button"
                 onClick={() => {
-                  setQuery("");
+                  handleQueryChange("");
                   setResults(null);
                   setActiveIndex(-1);
                   inputRef.current?.focus();
