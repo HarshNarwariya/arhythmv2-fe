@@ -1,6 +1,7 @@
 import clsx from "clsx";
 
 import { siteConfig } from "@/config/site";
+import { placeholderDisabledClass } from "@/lib/placeholder-ui";
 
 type HeaderNavLinksProps = {
   className?: string;
@@ -11,7 +12,6 @@ type HeaderNavLinksProps = {
 export function HeaderNavLinks({
   className,
   layout = "row",
-  onNavigate,
 }: HeaderNavLinksProps) {
   return (
     <nav aria-label="Product" className={className}>
@@ -23,13 +23,17 @@ export function HeaderNavLinks({
       >
         {siteConfig.marketingNav.map((item) => (
           <li key={item.label}>
-            <a
-              className="text-foreground/90 hover:text-foreground text-sm font-semibold transition-colors"
-              href={item.href}
-              onClick={onNavigate}
+            <span
+              aria-disabled="true"
+              className={clsx(
+                "text-sm font-semibold",
+                placeholderDisabledClass,
+                "text-foreground/90",
+              )}
+              title="Coming soon"
             >
               {item.label}
-            </a>
+            </span>
           </li>
         ))}
       </ul>

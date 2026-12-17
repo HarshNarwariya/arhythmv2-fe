@@ -80,10 +80,10 @@ export default function LoginPage() {
         <AuthDivider />
 
         <div className="flex flex-col gap-3">
-          <SocialAuthButton icon={FiSmartphone} onPress={() => undefined}>
+          <SocialAuthButton isDisabled icon={FiSmartphone}>
             Continue with Phone Number
           </SocialAuthButton>
-          <SocialAuthButton icon={FcGoogle} onPress={() => undefined}>
+          <SocialAuthButton isDisabled icon={FcGoogle}>
             Continue with Google
           </SocialAuthButton>
         </div>

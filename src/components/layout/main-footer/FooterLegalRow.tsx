@@ -1,7 +1,9 @@
-import { Link, Typography } from "@heroui/react";
+import { Typography } from "@heroui/react";
+import clsx from "clsx";
 
 import { FOOTER_LEGAL_LINKS } from "@/components/layout/main-footer/footer-data";
 import { siteConfig } from "@/config/site";
+import { placeholderDisabledClass } from "@/lib/placeholder-ui";
 
 const COPYRIGHT_YEAR = new Date().getFullYear();
 
@@ -11,12 +13,13 @@ export function FooterLegalRow() {
       <ul className="flex flex-wrap gap-x-4 gap-y-2">
         {FOOTER_LEGAL_LINKS.map((link) => (
           <li key={link.label}>
-            <Link
-              className="text-muted hover:text-foreground text-xs no-underline transition-colors"
-              href={link.href}
+            <span
+              aria-disabled="true"
+              className={clsx("text-muted text-xs", placeholderDisabledClass)}
+              title="Coming soon"
             >
               {link.label}
-            </Link>
+            </span>
           </li>
         ))}
       </ul>

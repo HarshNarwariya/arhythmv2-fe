@@ -1,6 +1,8 @@
-import { Link, Typography } from "@heroui/react";
+import { Typography } from "@heroui/react";
+import clsx from "clsx";
 
 import type { FooterLinkGroup } from "@/components/layout/main-footer/footer-data";
+import { placeholderDisabledClass } from "@/lib/placeholder-ui";
 
 type FooterLinkColumnProps = {
   group: FooterLinkGroup;
@@ -15,12 +17,13 @@ export function FooterLinkColumn({ group }: FooterLinkColumnProps) {
       <ul className="flex flex-col gap-2.5">
         {group.links.map((link) => (
           <li key={link.label}>
-            <Link
-              className="text-muted hover:text-foreground text-sm no-underline transition-colors"
-              href={link.href}
+            <span
+              aria-disabled="true"
+              className={clsx("text-muted text-sm", placeholderDisabledClass)}
+              title="Coming soon"
             >
               {link.label}
-            </Link>
+            </span>
           </li>
         ))}
       </ul>

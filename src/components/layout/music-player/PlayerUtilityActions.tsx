@@ -32,8 +32,9 @@ export function PlayerUtilityActions() {
   return (
     <div className="flex flex-1 items-center justify-end gap-1 sm:gap-2">
       <Button
-        aria-label="Lyrics"
+        aria-label="Lyrics (coming soon)"
         className="hidden lg:inline-flex"
+        isDisabled
         isIconOnly
         size="sm"
         variant="ghost"
@@ -59,8 +60,9 @@ export function PlayerUtilityActions() {
         ) : null}
       </Button>
       <Button
-        aria-label="Connect to a device"
+        aria-label="Connect to a device (coming soon)"
         className="hidden md:inline-flex"
+        isDisabled
         isIconOnly
         size="sm"
         variant="ghost"
@@ -90,8 +92,9 @@ export function PlayerUtilityActions() {
         />
       </div>
       <Button
-        aria-label="Mini player"
+        aria-label="Mini player (coming soon)"
         className="hidden xl:inline-flex"
+        isDisabled
         isIconOnly
         size="sm"
         variant="ghost"

@@ -1,9 +1,10 @@
 import { Button } from "@heroui/react";
 import { FiPlus } from "react-icons/fi";
+import { Link } from "react-router-dom";
 
 import { LibrarySidebarExpandIcon } from "@/features/library/components/LibrarySidebarToggleIcons";
 import { LibraryThumbnail } from "@/features/library/components/LibraryThumbnail";
-import { LIBRARY_SIDEBAR_PLAYLIST_LIMIT } from "@/features/library/constants";
+import { LIBRARY_SIDEBAR_PLAYLIST_LIMIT, playlistPath } from "@/features/library/constants";
 import { useMyPlaylists } from "@/features/library/hooks/useMyPlaylists";
 import { useLibrarySidebar } from "@/features/library/context/LibrarySidebarContext";
 import { useIsAuthenticated } from "@/hooks/useIsAuthenticated";
@@ -28,8 +29,9 @@ export function LibrarySidebarCollapsed() {
       </Button>
 
       <Button
-        aria-label="Create playlist or folder"
+        aria-label="Create playlist or folder (coming soon)"
         className="bg-surface size-10 min-w-10 rounded-full"
+        isDisabled
         isIconOnly
         size="sm"
         variant="secondary"
@@ -38,17 +40,17 @@ export function LibrarySidebarCollapsed() {
       </Button>
 
       {firstPlaylist ? (
-        <button
+        <Link
           aria-label={firstPlaylist.title}
           className="rounded-md transition-opacity hover:opacity-90"
-          type="button"
+          to={playlistPath(firstPlaylist.id)}
         >
           <LibraryThumbnail
             className="size-12"
             imageUrl={firstPlaylist.imageUrl}
             label={firstPlaylist.title}
           />
-        </button>
+        </Link>
       ) : null}
     </div>
   );

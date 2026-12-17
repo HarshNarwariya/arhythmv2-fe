@@ -10,12 +10,11 @@ import { useArtworkPalette } from "@/features/player/hooks/useArtworkPalette";
 import { useFullscreenParallax } from "@/features/player/hooks/useFullscreenParallax";
 import { useNowPlayingDetails } from "@/features/player/hooks/useNowPlayingDetails";
 import { getQueueSourceLabel } from "@/features/player/queue-source-label";
+import type { PlayContext, PlayerTrack } from "@/features/player/types";
 import { usePlayer } from "@/features/player/use-player";
 import { resolveCatalogMediaUrl } from "@/lib/catalog-media";
 
 export function FullscreenNowPlaying() {
-  const scrollRef = useRef<HTMLElement>(null);
-
   const {
     currentTrack,
     queue,
@@ -33,13 +32,49 @@ export function FullscreenNowPlaying() {
     }
   }, [currentTrack, setFullscreenOpen]);
 
-  const { song, primaryArtist } = useNowPlayingDetails(
-    fullscreenOpen ? currentTrack?.id : null,
+  if (!fullscreenOpen || !currentTrack) {
+    return null;
+  }
+
+  return (
+    <FullscreenNowPlayingLayer
+      currentTrack={currentTrack}
+      playContext={playContext}
+      playQueueIndex={playQueueIndex}
+      queue={queue}
+      queueIndex={queueIndex}
+      setFullscreenOpen={setFullscreenOpen}
+      setQueuePanelOpen={setQueuePanelOpen}
+    />
   );
+}
+
+type FullscreenNowPlayingLayerProps = {
+  currentTrack: PlayerTrack;
+  queue: PlayerTrack[];
+  queueIndex: number;
+  playContext: PlayContext | null;
+  setFullscreenOpen: (open: boolean) => void;
+  setQueuePanelOpen: (open: boolean) => void;
+  playQueueIndex: (index: number) => void;
+};
+
+function FullscreenNowPlayingLayer({
+  currentTrack,
+  queue,
+  queueIndex,
+  playContext,
+  setFullscreenOpen,
+  setQueuePanelOpen,
+  playQueueIndex,
+}: FullscreenNowPlayingLayerProps) {
+  const scrollRef = useRef<HTMLElement>(null);
+
+  const { song, primaryArtist } = useNowPlayingDetails(currentTrack.id);
 
   const heroArt =
     resolveCatalogMediaUrl(song?.thumbnail_1200) ||
-    currentTrack?.artworkUrl ||
+    currentTrack.artworkUrl ||
     resolveCatalogMediaUrl(song?.thumbnail_300);
 
   const paletteBackground = useArtworkPalette(heroArt);
@@ -52,9 +87,6 @@ export function FullscreenNowPlaying() {
     useFullscreenParallax(scrollRef);
 
   useEffect(() => {
-    if (!fullscreenOpen) {
-      return;
-    }
     scrollRef.current?.scrollTo({ top: 0 });
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -68,11 +100,7 @@ export function FullscreenNowPlaying() {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [fullscreenOpen, setFullscreenOpen, currentTrack?.id]);
-
-  if (!fullscreenOpen || !currentTrack) {
-    return null;
-  }
+  }, [setFullscreenOpen, currentTrack.id]);
 
   return (
     <div
@@ -109,10 +137,22 @@ export function FullscreenNowPlaying() {
           </Typography>
         </div>
         <div className="flex shrink-0 items-center gap-1">
-          <Button aria-label="Lyrics" isIconOnly size="sm" variant="ghost">
+          <Button
+            aria-label="Lyrics (coming soon)"
+            isDisabled
+            isIconOnly
+            size="sm"
+            variant="ghost"
+          >
             <LuMicVocal aria-hidden className={playerIconMdClass} />
           </Button>
-          <Button aria-label="More" isIconOnly size="sm" variant="ghost">
+          <Button
+            aria-label="More options (coming soon)"
+            isDisabled
+            isIconOnly
+            size="sm"
+            variant="ghost"
+          >
             <LuEllipsis aria-hidden className={playerIconMdClass} />
           </Button>
           <Button
@@ -129,7 +169,7 @@ export function FullscreenNowPlaying() {
 
       <main
         ref={scrollRef}
-        className="relative z-10 min-h-0 flex-1 overflow-y-auto overflow-x-hidden scroll-smooth"
+        className="relative z-10 min-h-0 flex-1 overflow-y-auto overflow-x-hidden"
       >
         <div className="relative z-0">
           <div
@@ -180,25 +220,29 @@ export function FullscreenNowPlaying() {
             albumTitle={song?.album_title}
             artistImageUrl={artistHeroImage}
             artistName={primaryArtist?.name ?? currentTrack.artistLine.split(",")[0]?.trim()}
-            className="md:row-span-2"
           />
-          <CreditsCard
-            albumTitle={song?.album_title}
-            artists={song?.artists ?? currentTrack.artistLine.split(",").map((name) => name.trim())}
-          />
-          <NextInQueueCard
-            nextTrack={nextTrack}
-            queueSource={queueSource}
-            onOpenQueue={() => {
-              setFullscreenOpen(false);
-              setQueuePanelOpen(true);
-            }}
-            onPlayNext={() => {
-              if (upcoming.length > 0) {
-                playQueueIndex(queueIndex + 1);
+          <div className="flex flex-col gap-4">
+            <CreditsCard
+              albumTitle={song?.album_title}
+              artists={
+                song?.artists ??
+                currentTrack.artistLine.split(",").map((name) => name.trim())
               }
-            }}
-          />
+            />
+            <NextInQueueCard
+              nextTrack={nextTrack}
+              queueSource={queueSource}
+              onOpenQueue={() => {
+                setFullscreenOpen(false);
+                setQueuePanelOpen(true);
+              }}
+              onPlayNext={() => {
+                if (upcoming.length > 0) {
+                  playQueueIndex(queueIndex + 1);
+                }
+              }}
+            />
+          </div>
         </motion.section>
       </main>
 
@@ -227,7 +271,7 @@ function AboutArtistCard({
   return (
     <article
       className={clsx(
-        "relative min-h-52 overflow-hidden rounded-xl bg-black/25 backdrop-blur-sm md:min-h-72",
+        "relative aspect-square w-full max-w-md overflow-hidden rounded-xl bg-black/25 backdrop-blur-sm md:max-w-none",
         className,
       )}
     >
@@ -239,7 +283,7 @@ function AboutArtistCard({
         />
       ) : null}
       <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/10" />
-      <div className="relative flex h-full min-h-52 flex-col justify-end p-5 md:min-h-72">
+      <div className="relative flex h-full flex-col justify-end p-5">
         <Typography className="mb-2 text-lg font-bold text-white" type="body-sm">
           About the artist
         </Typography>

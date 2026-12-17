@@ -1,7 +1,8 @@
-import { Link } from "@heroui/react";
 import clsx from "clsx";
 import { FaFacebookF, FaInstagram } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
+
+import { placeholderDisabledClass } from "@/lib/placeholder-ui";
 
 const SOCIAL_LINKS = [
   {
@@ -29,15 +30,16 @@ const socialLinkClass = clsx(
 export function FooterSocialLinks() {
   return (
     <div className="flex shrink-0 items-start gap-2 lg:pt-1">
-      {SOCIAL_LINKS.map(({ label, href, Icon }) => (
-        <Link
+      {SOCIAL_LINKS.map(({ label, Icon }) => (
+        <span
           key={label}
+          aria-disabled="true"
           aria-label={label}
-          className={socialLinkClass}
-          href={href}
+          className={clsx(socialLinkClass, placeholderDisabledClass)}
+          title="Coming soon"
         >
           <Icon aria-hidden className="size-4" />
-        </Link>
+        </span>
       ))}
     </div>
   );

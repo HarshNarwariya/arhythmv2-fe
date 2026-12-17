@@ -34,9 +34,9 @@ export function PlayerNowPlaying({ track }: PlayerNowPlayingProps) {
         </Typography>
       </div>
       <Button
-        aria-label="Save to your library"
+        aria-label="Save to your library (coming soon)"
         className="text-muted hover:text-foreground hidden shrink-0 sm:inline-flex"
-        isDisabled={!track}
+        isDisabled
         isIconOnly
         size="sm"
         variant="ghost"

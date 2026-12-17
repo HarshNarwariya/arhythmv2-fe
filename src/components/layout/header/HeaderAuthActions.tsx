@@ -5,6 +5,7 @@ import { Link as RouterLink, useNavigate } from "react-router-dom";
 
 import { HeaderUserMenu } from "@/components/layout/header/HeaderUserMenu";
 import { useStoredUser } from "@/hooks/useStoredUser";
+import { placeholderDisabledClass } from "@/lib/placeholder-ui";
 
 type HeaderAuthActionsProps = {
   className?: string;
@@ -23,13 +24,18 @@ export function HeaderAuthActions({
   return (
     <div className={clsx("flex items-center gap-3 md:gap-4", className)}>
       {showInstallLink && !compact ? (
-        <a
-          className="text-foreground/90 hover:text-foreground hidden items-center gap-2 text-sm font-semibold transition-colors lg:flex"
-          href="#download"
+        <span
+          aria-disabled="true"
+          className={clsx(
+            "hidden items-center gap-2 text-sm font-semibold lg:flex",
+            placeholderDisabledClass,
+            "text-foreground/90",
+          )}
+          title="Coming soon"
         >
           <FiDownload aria-hidden className="size-4" />
           Install app
-        </a>
+        </span>
       ) : null}
 
       {!compact ? (

@@ -180,13 +180,13 @@ export default function RegisterPage() {
           <AuthDivider />
 
           <div className="flex flex-col gap-3">
-            <SocialAuthButton icon={FiSmartphone} onPress={() => undefined}>
+            <SocialAuthButton isDisabled icon={FiSmartphone}>
               Sign up with phone number
             </SocialAuthButton>
-            <SocialAuthButton icon={FcGoogle} onPress={() => undefined}>
+            <SocialAuthButton isDisabled icon={FcGoogle}>
               Sign up with Google
             </SocialAuthButton>
-            <SocialAuthButton icon={FaApple} onPress={() => undefined}>
+            <SocialAuthButton isDisabled icon={FaApple}>
               Sign up with Apple
             </SocialAuthButton>
           </div>

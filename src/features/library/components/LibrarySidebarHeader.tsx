@@ -24,7 +24,13 @@ export function LibrarySidebarHeader() {
           Your Library
         </Typography>
       </div>
-      <Button aria-label="Create playlist or folder" isIconOnly size="sm" variant="ghost">
+      <Button
+        aria-label="Create playlist or folder (coming soon)"
+        isDisabled
+        isIconOnly
+        size="sm"
+        variant="ghost"
+      >
         <FiPlus aria-hidden className="size-5" />
       </Button>
     </header>
