@@ -11,6 +11,8 @@ export function getQueueSourceLabel(context: PlayContext | null): string | null 
       return context.name;
     case "playlist":
       return context.title;
+    case "liked_songs":
+      return "Liked Songs";
     case "recommendations":
       return "Recommended for today";
     case "single":

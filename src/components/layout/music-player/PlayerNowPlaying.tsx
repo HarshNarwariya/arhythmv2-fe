@@ -1,7 +1,6 @@
-import { Button, Typography } from "@heroui/react";
-import { LuPlus } from "react-icons/lu";
+import { Typography } from "@heroui/react";
 
-import { playerIconMdClass } from "@/components/layout/music-player/player-icon-styles";
+import { PlayerLikeButton } from "@/features/liked-songs/components/PlayerLikeButton";
 import { SkeletonMediaImage } from "@/components/ui/SkeletonMediaImage";
 import type { PlayerTrack } from "@/features/player/types";
 
@@ -34,16 +33,7 @@ export function PlayerNowPlaying({ track }: PlayerNowPlayingProps) {
           {track?.artistLine ?? "Choose a song to play"}
         </Typography>
       </div>
-      <Button
-        aria-label="Save to your library (coming soon)"
-        className="text-muted hover:text-foreground hidden shrink-0 sm:inline-flex"
-        isDisabled
-        isIconOnly
-        size="sm"
-        variant="ghost"
-      >
-        <LuPlus aria-hidden className={playerIconMdClass} />
-      </Button>
+      <PlayerLikeButton className="hidden sm:inline-flex" songId={track?.id} />
     </div>
   );
 }

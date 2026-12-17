@@ -13,6 +13,7 @@ export type PlayContext =
   | { type: "album"; albumId: number; title: string }
   | { type: "artist"; artistId: number; name: string }
   | { type: "recommendations" }
-  | { type: "playlist"; playlistId: string; title: string };
+  | { type: "playlist"; playlistId: string; title: string }
+  | { type: "liked_songs" };
 
 export type RepeatMode = "off" | "all" | "one";

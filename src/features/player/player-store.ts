@@ -1,6 +1,7 @@
 import { create } from "zustand";
 
 import { catalogApi } from "@/features/catalog/api/catalog-api";
+import { likedSongsApi } from "@/features/liked-songs/api/liked-songs-api";
 import type { CatalogPlaybackSong } from "@/features/catalog/types";
 import {
   mapPlaybackSongToPlayerTrack,
@@ -57,6 +58,7 @@ type PlayerStoreActions = {
   playAlbum: (albumId: number, albumTitle: string, startSongId?: number) => Promise<void>;
   playArtist: (artistId: number, artistName: string, startSongId?: number) => Promise<void>;
   playPlaylist: (playlistId: number, playlistTitle: string, startSongId?: number) => Promise<void>;
+  playLikedSongs: (startSongId?: number) => Promise<void>;
   playSongById: (songId: number) => Promise<void>;
   togglePlayPause: () => void;
   seek: (seconds: number) => void;
@@ -191,6 +193,21 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
       });
     } catch (error: unknown) {
       notifyApiError(error, "Could not load playlist");
+    }
+  },
+
+  playLikedSongs: async (startSongId) => {
+    if (!requirePlaybackAuth()) {
+      return;
+    }
+    try {
+      const { data } = await likedSongsApi.getLikedSongsTracks();
+      get().playPlaybackSongs(data.results, {
+        startSongId,
+        context: { type: "liked_songs" },
+      });
+    } catch (error: unknown) {
+      notifyApiError(error, "Could not load Liked Songs");
     }
   },
 

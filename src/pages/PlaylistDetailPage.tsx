@@ -9,6 +9,7 @@ import { EntityDetailPageSkeleton } from "@/components/ui/skeletons";
 import { SkeletonMediaImage } from "@/components/ui/SkeletonMediaImage";
 import { formatPlaylistTotalDuration } from "@/features/playlist/format-playlist-duration";
 import { PlaylistTrackRow } from "@/features/playlist/components/PlaylistTrackRow";
+import { isLikedSongsPlaylistId } from "@/features/liked-songs/constants";
 import { usePlaylistDetail } from "@/features/playlist/hooks/usePlaylistDetail";
 import { usePlayer } from "@/features/player";
 import { useIsAuthenticated } from "@/hooks/useIsAuthenticated";
@@ -16,16 +17,16 @@ import { resolveCatalogMediaUrl } from "@/lib/catalog-media";
 
 export default function PlaylistDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const playlistId = id ? Number(id) : Number.NaN;
+  const isLikedRoute = isLikedSongsPlaylistId(id);
+  const playlistId = !isLikedRoute && id ? Number(id) : Number.NaN;
   const isAuthenticated = useIsAuthenticated();
-  const { playlist, songs, loading, error } = usePlaylistDetail(
-    Number.isNaN(playlistId) ? null : playlistId,
-  );
+  const { playlist, songs, loading, error, isLikedSongs } = usePlaylistDetail(id);
   const {
     currentTrack,
     isPlaying,
     playContext,
     playPlaylist,
+    playLikedSongs,
     playPlaybackSongs,
     togglePlayPause,
   } = usePlayer();
@@ -33,8 +34,10 @@ export default function PlaylistDetailPage() {
   const isThisPlaylistPlaying = Boolean(
     playlist &&
       isPlaying &&
-      playContext?.type === "playlist" &&
-      playContext.playlistId === String(playlist.id),
+      (isLikedSongs
+        ? playContext?.type === "liked_songs"
+        : playContext?.type === "playlist" &&
+          playContext.playlistId === String(playlist.id)),
   );
 
   const heroImage = useMemo(
@@ -46,7 +49,7 @@ export default function PlaylistDetailPage() {
     return <Navigate replace state={{ from: window.location.pathname }} to="/auth/login" />;
   }
 
-  if (Number.isNaN(playlistId)) {
+  if (!isLikedRoute && Number.isNaN(playlistId)) {
     return <Navigate replace to="/" />;
   }
 
@@ -69,6 +72,10 @@ export default function PlaylistDetailPage() {
   const onHeroPlay = () => {
     if (isThisPlaylistPlaying) {
       togglePlayPause();
+      return;
+    }
+    if (isLikedSongs) {
+      void playLikedSongs();
       return;
     }
     void playPlaylist(playlist.id, playlist.name);
@@ -99,7 +106,7 @@ export default function PlaylistDetailPage() {
           )}
           <div className="min-w-0 flex-1">
             <Typography className="text-muted text-xs font-semibold uppercase" type="body-sm">
-              {playlist.privacy_type} playlist
+              {isLikedSongs ? "Playlist" : `${playlist.privacy_type} playlist`}
             </Typography>
             <h1 className="mt-2 text-3xl font-extrabold tracking-tight md:text-5xl">
               {playlist.name}
@@ -147,11 +154,13 @@ export default function PlaylistDetailPage() {
                 onPlay={() =>
                   playPlaybackSongs(songs, {
                     startSongId: song.id,
-                    context: {
-                      type: "playlist",
-                      playlistId: String(playlist.id),
-                      title: playlist.name,
-                    },
+                    context: isLikedSongs
+                      ? { type: "liked_songs" }
+                      : {
+                          type: "playlist",
+                          playlistId: String(playlist.id),
+                          title: playlist.name,
+                        },
                   })
                 }
               />
@@ -160,7 +169,7 @@ export default function PlaylistDetailPage() {
         </ul>
         {songs.length === 0 ? (
           <Typography className="text-muted px-3 py-4" type="body-sm">
-            This playlist has no songs yet.
+            {isLikedSongs ? "Songs you like will appear here." : "This playlist has no songs yet."}
           </Typography>
         ) : null}
       </section>

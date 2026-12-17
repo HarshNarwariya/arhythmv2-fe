@@ -1,6 +1,7 @@
 import { Button, Typography } from "@heroui/react";
 import clsx from "clsx";
 import { FiPlay } from "react-icons/fi";
+import { LuHeart } from "react-icons/lu";
 import { Link, useMatch } from "react-router-dom";
 
 import { LibraryThumbnail } from "@/features/library/components/LibraryThumbnail";
@@ -13,6 +14,9 @@ type LibraryPlaylistItemProps = {
 };
 
 function kindLabel(kind: LibraryPlaylist["kind"]) {
+  if (kind === "liked_songs") {
+    return "Playlist";
+  }
   if (kind === "playlist") {
     return "Playlist";
   }
@@ -23,11 +27,12 @@ function kindLabel(kind: LibraryPlaylist["kind"]) {
 }
 
 export function LibraryPlaylistItem({ playlist }: LibraryPlaylistItemProps) {
-  const { playPlaylist } = usePlayer();
+  const { playPlaylist, playLikedSongs } = usePlayer();
   const match = useMatch("/playlist/:id");
   const isCurrentRoute = match?.params.id === playlist.id;
   const meta = `${kindLabel(playlist.kind)} • ${playlist.ownerName}`;
   const playlistId = Number(playlist.id);
+  const isLikedSongs = playlist.kind === "liked_songs";
 
   return (
     <div
@@ -37,7 +42,16 @@ export function LibraryPlaylistItem({ playlist }: LibraryPlaylistItemProps) {
       )}
     >
       <div className="relative shrink-0">
-        <LibraryThumbnail imageUrl={playlist.imageUrl} label={`${playlist.title} cover`} />
+        {isLikedSongs && !playlist.imageUrl ? (
+          <div
+            aria-hidden
+            className="from-accent/90 to-accent flex size-12 shrink-0 items-center justify-center rounded-md bg-gradient-to-br shadow-sm"
+          >
+            <LuHeart aria-hidden className="size-5 text-white" fill="currentColor" />
+          </div>
+        ) : (
+          <LibraryThumbnail imageUrl={playlist.imageUrl} label={`${playlist.title} cover`} />
+        )}
         <Button
           isIconOnly
           aria-label={`Play ${playlist.title}`}
@@ -49,6 +63,10 @@ export function LibraryPlaylistItem({ playlist }: LibraryPlaylistItemProps) {
           size="sm"
           variant="primary"
           onPress={() => {
+            if (isLikedSongs) {
+              void playLikedSongs();
+              return;
+            }
             void playPlaylist(playlistId, playlist.title);
           }}
         >

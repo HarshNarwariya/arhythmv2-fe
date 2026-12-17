@@ -36,6 +36,7 @@ export function usePlayer() {
       playAlbum: state.playAlbum,
       playArtist: state.playArtist,
       playPlaylist: state.playPlaylist,
+      playLikedSongs: state.playLikedSongs,
       playSongById: state.playSongById,
     })),
   );

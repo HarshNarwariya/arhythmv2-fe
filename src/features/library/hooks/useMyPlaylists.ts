@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 
+import { useLikedSongsStore } from "@/features/liked-songs/liked-songs-store";
+import { mapLikedSongsToLibraryPlaylist } from "@/features/liked-songs/map-liked-songs-library";
 import { libraryApi } from "@/features/library/api/library-api";
 import { mapLibraryPlaylistSummary } from "@/features/library/map-library-playlist";
 import type { LibraryPlaylist } from "@/features/library/types";
@@ -15,7 +17,15 @@ type State = {
 
 export function useMyPlaylists(limit: number, enabled = true) {
   const isAuthenticated = useIsAuthenticated();
+  const libraryRevision = useLikedSongsStore((state) => state.libraryRevision);
+  const hydrateLiked = useLikedSongsStore((state) => state.hydrate);
   const shouldFetch = enabled && isAuthenticated;
+
+  useEffect(() => {
+    if (shouldFetch) {
+      void hydrateLiked();
+    }
+  }, [hydrateLiked, shouldFetch]);
 
   const [state, setState] = useState<State>({
     playlists: [],
@@ -39,8 +49,13 @@ export function useMyPlaylists(limit: number, enabled = true) {
         if (cancelled) {
           return;
         }
+        const likedEntry = mapLikedSongsToLibraryPlaylist(response.data.liked_songs);
+        const playlists: LibraryPlaylist[] = [
+          likedEntry,
+          ...response.data.results.map(mapLibraryPlaylistSummary),
+        ];
         setState({
-          playlists: response.data.results.map(mapLibraryPlaylistSummary),
+          playlists,
           total: response.data.total,
           loading: false,
           error: null,
@@ -61,7 +76,7 @@ export function useMyPlaylists(limit: number, enabled = true) {
     return () => {
       cancelled = true;
     };
-  }, [limit, shouldFetch]);
+  }, [libraryRevision, limit, shouldFetch]);
 
   return state;
 }
