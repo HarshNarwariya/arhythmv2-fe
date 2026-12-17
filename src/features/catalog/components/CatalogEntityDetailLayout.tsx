@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import { BsFillPauseFill, BsFillPlayFill } from "react-icons/bs";
 
 import { playerPlayGlyphClass } from "@/components/layout/music-player/player-icon-styles";
+import { SkeletonMediaImage } from "@/components/ui/SkeletonMediaImage";
+import { CatalogTextAvatar } from "@/features/catalog/components/CatalogTextAvatar";
 import { useArtworkPalette } from "@/features/player/hooks/useArtworkPalette";
 import { resolveCatalogMediaUrl } from "@/lib/catalog-media";
 
@@ -17,6 +19,8 @@ type CatalogEntityDetailLayoutProps = {
   onHeroPlayPause: () => void;
   listHeading: string;
   listHeader?: ReactNode;
+  /** Colored initial when `imageUrl` is missing (e.g. languages). */
+  textAvatar?: boolean;
   children: ReactNode;
 };
 
@@ -30,6 +34,7 @@ export function CatalogEntityDetailLayout({
   onHeroPlayPause,
   listHeading,
   listHeader,
+  textAvatar = false,
   children,
 }: CatalogEntityDetailLayoutProps) {
   const heroSrc = resolveCatalogMediaUrl(imageUrl);
@@ -46,17 +51,28 @@ export function CatalogEntityDetailLayout({
       >
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end">
           {heroSrc ? (
-            <img
+            <SkeletonMediaImage
               alt=""
               className={clsx(
-                "shrink-0 object-cover shadow-2xl",
+                "shrink-0 shadow-2xl",
                 imageShape === "circle"
                   ? "size-44 rounded-full md:size-56"
                   : "size-44 rounded-lg md:size-56",
               )}
-              height={224}
+              imageClassName={imageShape === "circle" ? "rounded-full" : "rounded-lg"}
+              skeletonClassName={imageShape === "circle" ? "rounded-full" : "rounded-lg"}
               src={heroSrc}
-              width={224}
+            />
+          ) : textAvatar ? (
+            <CatalogTextAvatar
+              className={clsx(
+                "text-5xl shadow-2xl md:text-6xl",
+                imageShape === "circle"
+                  ? "size-44 rounded-full md:size-56"
+                  : "size-44 rounded-lg md:size-56",
+              )}
+              label={title}
+              shape={imageShape === "circle" ? "circle" : "square"}
             />
           ) : (
             <div

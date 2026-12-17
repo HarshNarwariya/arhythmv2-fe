@@ -1,6 +1,7 @@
 import { Typography } from "@heroui/react";
 import clsx from "clsx";
 
+import { SkeletonMediaImage } from "@/components/ui/SkeletonMediaImage";
 import { formatPlaybackTime } from "@/components/layout/music-player/format-playback-time";
 import type { CatalogPlaybackSong } from "@/features/catalog/types";
 import { resolveCatalogMediaUrl } from "@/lib/catalog-media";
@@ -31,12 +32,12 @@ export function PlaylistTrackRow({ index, song, isActive = false, onPlay }: Play
       <span className="text-muted w-6 text-center text-sm tabular-nums">{index + 1}</span>
       <div className="flex min-w-0 items-center gap-3">
         {artworkUrl ? (
-          <img
+          <SkeletonMediaImage
             alt=""
-            className="size-10 shrink-0 rounded object-cover shadow-sm"
-            height={40}
+            className="size-10 shrink-0 shadow-sm"
+            imageClassName="rounded"
+            skeletonClassName="rounded"
             src={artworkUrl}
-            width={40}
           />
         ) : (
           <div aria-hidden className="bg-muted/30 size-10 shrink-0 rounded" />

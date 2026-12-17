@@ -42,10 +42,15 @@ import {
   searchSuggestionRowClass,
 } from "@/features/search/search-ui-styles";
 import type { CatalogSearchResponse } from "@/features/search/types";
+import { SkeletonMediaImage } from "@/components/ui/SkeletonMediaImage";
+import { ListRowSkeleton } from "@/components/ui/skeletons/ListRowSkeleton";
+import { createSkeletonKeys } from "@/components/ui/skeletons/skeleton-keys";
+import { CatalogTextAvatar } from "@/features/catalog/components/CatalogTextAvatar";
 import { placeholderDisabledClass } from "@/lib/placeholder-ui";
 import { resolveCatalogMediaUrl } from "@/lib/catalog-media";
 
 const SUFFIX_ICON_CLASS = "size-4 shrink-0 stroke-[2]";
+const headerSearchLoadingKeys = createSkeletonKeys("header-search-loading", 4);
 
 type HeaderSearchProps = {
   className?: string;
@@ -489,6 +494,13 @@ export function HeaderSearch({ className }: HeaderSearchProps) {
             {menuItems.length === 0 && !loading ? (
               <li className="text-muted px-3 py-4 text-center text-sm">No results found.</li>
             ) : null}
+            {headerDropdownEnabled && loading && trimmedQuery
+              ? headerSearchLoadingKeys.map((key) => (
+                  <li key={key}>
+                    <ListRowSkeleton thumbnailClassName="size-11" />
+                  </li>
+                ))
+              : null}
             {menuItems.map((item, index) => {
               const isActive = index === activeIndex;
               const optionId = `${listboxId}-${item.id}`;
@@ -531,6 +543,7 @@ export function HeaderSearch({ className }: HeaderSearchProps) {
                     : item.name;
 
               const imageUrl = item.kind === "language" ? undefined : item.imageUrl;
+              const isLanguage = item.kind === "language";
 
               return (
                 <li key={item.id} id={optionId} role="option">
@@ -542,13 +555,15 @@ export function HeaderSearch({ className }: HeaderSearchProps) {
                     onClick={() => activateItem(item)}
                   >
                     {imageUrl ? (
-                      <img
+                      <SkeletonMediaImage
                         alt=""
-                        className="size-11 shrink-0 rounded object-cover shadow-sm"
-                        height={44}
+                        className="size-11 shrink-0 rounded shadow-sm"
+                        imageClassName="rounded"
+                        skeletonClassName="rounded"
                         src={imageUrl}
-                        width={44}
                       />
+                    ) : isLanguage ? (
+                      <CatalogTextAvatar className="size-11 text-sm" label={title} shape="rounded" />
                     ) : (
                       <div
                         aria-hidden

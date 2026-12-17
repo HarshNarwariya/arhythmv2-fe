@@ -1,4 +1,6 @@
-import { Spinner, Typography } from "@heroui/react";
+import { Typography } from "@heroui/react";
+
+import { SearchPageSkeleton } from "@/components/ui/skeletons";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
@@ -157,11 +159,7 @@ export default function SearchPage() {
           </Typography>
         ) : null}
 
-        {loading ? (
-          <div className="flex justify-center py-16">
-            <Spinner size="lg" />
-          </div>
-        ) : null}
+        {loading ? <SearchPageSkeleton /> : null}
 
         {error ? (
           <Typography className="text-danger text-sm" type="body-sm">

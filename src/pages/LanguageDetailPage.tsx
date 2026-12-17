@@ -1,4 +1,6 @@
-import { Spinner, Typography } from "@heroui/react";
+import { Typography } from "@heroui/react";
+
+import { EntityDetailPageSkeleton, TrackListSkeleton } from "@/components/ui/skeletons";
 import { useEffect, useMemo, useState } from "react";
 import { Navigate, useParams } from "react-router-dom";
 
@@ -18,6 +20,7 @@ export default function LanguageDetailPage() {
   const [languageName, setLanguageName] = useState<string | null>(null);
   const [songs, setSongs] = useState<CatalogPlaybackSong[]>([]);
   const [loading, setLoading] = useState(true);
+  const [tracksLoading, setTracksLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const { currentTrack, isPlaying, playPlaybackSongs, togglePlayPause } = usePlayer();
@@ -57,9 +60,11 @@ export default function LanguageDetailPage() {
   useEffect(() => {
     if (Number.isNaN(languageId) || !isAuthenticated) {
       setSongs([]);
+      setTracksLoading(false);
       return;
     }
     let cancelled = false;
+    setTracksLoading(true);
 
     void catalogApi
       .getLanguageTracks(languageId)
@@ -71,6 +76,11 @@ export default function LanguageDetailPage() {
       .catch(() => {
         if (!cancelled) {
           setSongs([]);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setTracksLoading(false);
         }
       });
 
@@ -96,11 +106,7 @@ export default function LanguageDetailPage() {
   }
 
   if (loading && !languageName) {
-    return (
-      <div className="flex flex-1 items-center justify-center p-8">
-        <Spinner size="lg" />
-      </div>
-    );
+    return <EntityDetailPageSkeleton imageShape="square" />;
   }
 
   if (error || !languageName) {
@@ -129,12 +135,15 @@ export default function LanguageDetailPage() {
       eyebrow="Language"
       imageShape="square"
       isHeroPlaying={isHeroPlaying}
+      textAvatar
       listHeading="Popular"
       listHeader={<CatalogEntityTrackListHeader />}
       meta={meta}
       title={languageName}
       onHeroPlayPause={onHeroPlayPause}
     >
+      {tracksLoading ? <TrackListSkeleton /> : null}
+      {!tracksLoading ? (
       <ul className="flex flex-col">
         {songs.map((song, index) => (
           <li key={song.id}>
@@ -152,7 +161,8 @@ export default function LanguageDetailPage() {
           </li>
         ))}
       </ul>
-      {isAuthenticated && songs.length === 0 ? (
+      ) : null}
+      {!tracksLoading && isAuthenticated && songs.length === 0 ? (
         <Typography className="text-muted px-3 py-4" type="body-sm">
           No tracks found for this language.
         </Typography>

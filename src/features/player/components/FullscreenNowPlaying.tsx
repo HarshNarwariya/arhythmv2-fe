@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import { LuEllipsis, LuMicVocal, LuMinimize2 } from "react-icons/lu";
 
 import { MusicPlayerBarContent } from "@/components/layout/music-player/MusicPlayerBarContent";
+import { SkeletonMediaImage } from "@/components/ui/SkeletonMediaImage";
 import { playerIconMdClass } from "@/components/layout/music-player/player-icon-styles";
 import { useArtworkPalette } from "@/features/player/hooks/useArtworkPalette";
 import { useFullscreenParallax } from "@/features/player/hooks/useFullscreenParallax";
@@ -276,9 +277,11 @@ function AboutArtistCard({
       )}
     >
       {artistImageUrl ? (
-        <img
+        <SkeletonMediaImage
           alt=""
-          className="absolute inset-0 size-full object-cover"
+          className="absolute inset-0 size-full"
+          imageClassName="rounded-none"
+          skeletonClassName="rounded-none"
           src={artistImageUrl}
         />
       ) : null}
@@ -375,12 +378,12 @@ function NextInQueueCard({
           onClick={onPlayNext}
         >
           {nextTrack.artworkUrl ? (
-            <img
+            <SkeletonMediaImage
               alt=""
-              className="size-12 shrink-0 rounded object-cover"
-              height={48}
+              className="size-12 shrink-0"
+              imageClassName="rounded"
+              skeletonClassName="rounded"
               src={nextTrack.artworkUrl}
-              width={48}
             />
           ) : (
             <div aria-hidden className="size-12 shrink-0 rounded bg-white/10" />

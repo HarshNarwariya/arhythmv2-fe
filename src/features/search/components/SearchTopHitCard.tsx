@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import { FiPlay } from "react-icons/fi";
 
+import { SkeletonMediaImage } from "@/components/ui/SkeletonMediaImage";
 import type { SearchTopHit } from "@/features/search/build-search-list-items";
 import { resolveCatalogMediaUrl } from "@/lib/catalog-media";
 
@@ -32,15 +33,15 @@ export function SearchTopHitCard({ hit, onOpen, onPlay, className }: SearchTopHi
       }}
     >
       {imageUrl ? (
-        <img
+        <SkeletonMediaImage
           alt=""
           className={clsx(
-            "size-14 shrink-0 object-cover shadow-md",
+            "size-14 shrink-0 shadow-md",
             isRound ? "rounded-full" : "rounded-md",
           )}
-          height={56}
+          imageClassName={isRound ? "rounded-full" : "rounded-md"}
+          skeletonClassName={isRound ? "rounded-full" : "rounded-md"}
           src={imageUrl}
-          width={56}
         />
       ) : (
         <div

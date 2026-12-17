@@ -3,6 +3,8 @@ import clsx from "clsx";
 import { FiPlus } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 
+import { SkeletonMediaImage } from "@/components/ui/SkeletonMediaImage";
+import { CatalogTextAvatar } from "@/features/catalog/components/CatalogTextAvatar";
 import {
   actorPath,
   albumPath,
@@ -68,15 +70,18 @@ export function SearchResultsList({ items, onPlaySong }: SearchResultsListProps)
               onClick={onActivate}
             >
               {imageUrl ? (
-                <img
+                <SkeletonMediaImage
                   alt=""
-                  className={clsx(
-                    "size-12 shrink-0 object-cover",
-                    item.roundImage ? "rounded-full" : "rounded-md",
-                  )}
-                  height={48}
+                  className={clsx("size-12 shrink-0", item.roundImage ? "rounded-full" : "rounded-md")}
+                  imageClassName={item.roundImage ? "rounded-full" : "rounded-md"}
+                  skeletonClassName={item.roundImage ? "rounded-full" : "rounded-md"}
                   src={imageUrl}
-                  width={48}
+                />
+              ) : item.kind === "language" ? (
+                <CatalogTextAvatar
+                  className="size-12 text-sm"
+                  label={item.title}
+                  shape={item.roundImage ? "circle" : "rounded"}
                 />
               ) : (
                 <div

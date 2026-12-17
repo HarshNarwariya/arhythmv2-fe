@@ -1,6 +1,8 @@
 import clsx from "clsx";
 import { FiMusic } from "react-icons/fi";
 
+import { SkeletonMediaImage } from "@/components/ui/SkeletonMediaImage";
+
 type LibraryThumbnailProps = {
   className?: string;
   imageUrl?: string;
@@ -14,12 +16,12 @@ export function LibraryThumbnail({
 }: LibraryThumbnailProps) {
   if (imageUrl) {
     return (
-      <img
-        alt=""
-        className={clsx("size-12 shrink-0 rounded-md object-cover shadow-sm", className)}
-        height={48}
+      <SkeletonMediaImage
+        alt={label}
+        className={clsx("size-12 shrink-0 shadow-sm", className)}
+        imageClassName="rounded-md"
+        skeletonClassName="rounded-md"
         src={imageUrl}
-        width={48}
       />
     );
   }

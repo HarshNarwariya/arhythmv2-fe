@@ -1,4 +1,6 @@
-import { Spinner, Typography } from "@heroui/react";
+import { Typography } from "@heroui/react";
+
+import { PlaylistLibrarySkeleton } from "@/components/ui/skeletons";
 import { Link } from "react-router-dom";
 
 import { LibraryPlaylistItem } from "@/features/library/components/LibraryPlaylistItem";
@@ -20,14 +22,7 @@ export function LibraryPlaylistList() {
   }
 
   if (loading) {
-    return (
-      <div aria-busy="true" className="flex items-center gap-2 px-1 py-2" role="status">
-        <Spinner size="sm" />
-        <Typography className="text-muted text-sm" type="body-sm">
-          Loading playlists…
-        </Typography>
-      </div>
-    );
+    return <PlaylistLibrarySkeleton rows={5} />;
   }
 
   if (error) {

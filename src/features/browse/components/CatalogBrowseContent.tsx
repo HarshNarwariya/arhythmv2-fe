@@ -1,4 +1,6 @@
-import { Spinner, Typography } from "@heroui/react";
+import { Typography } from "@heroui/react";
+
+import { createSkeletonKeys } from "@/components/ui/skeletons/skeleton-keys";
 
 import { BrowsePageHeader } from "@/features/browse/components/BrowsePageHeader";
 import { CatalogMediaGrid } from "@/features/browse/components/CatalogMediaGrid";
@@ -154,7 +156,7 @@ function BrowsePageLayout({
   );
 }
 
-const skeletonKeys = Array.from({ length: 18 }, (_, index) => `browse-skeleton-${index}`);
+const skeletonKeys = createSkeletonKeys("browse-skeleton", 18);
 
 function BrowseAsyncState({
   children,
@@ -174,12 +176,6 @@ function BrowseAsyncState({
   if (loading) {
     return (
       <div aria-busy="true" className="flex flex-col gap-6" role="status">
-        <div className="flex items-center gap-2">
-          <Spinner size="sm" />
-          <Typography className="text-muted" type="body-sm">
-            Loading…
-          </Typography>
-        </div>
         <CatalogMediaGrid ariaLabel="Loading">
           {skeletonKeys.map((key) =>
             skeletonVariant === "artist" ? (

@@ -1,10 +1,12 @@
-import { Button, Spinner, Typography } from "@heroui/react";
+import { Button, Typography } from "@heroui/react";
 import clsx from "clsx";
 import { BsFillPauseFill, BsFillPlayFill } from "react-icons/bs";
 import { useMemo } from "react";
 import { Navigate, useParams } from "react-router-dom";
 
 import { playerPlayGlyphClass } from "@/components/layout/music-player/player-icon-styles";
+import { EntityDetailPageSkeleton } from "@/components/ui/skeletons";
+import { SkeletonMediaImage } from "@/components/ui/SkeletonMediaImage";
 import { formatPlaylistTotalDuration } from "@/features/playlist/format-playlist-duration";
 import { PlaylistTrackRow } from "@/features/playlist/components/PlaylistTrackRow";
 import { usePlaylistDetail } from "@/features/playlist/hooks/usePlaylistDetail";
@@ -49,11 +51,7 @@ export default function PlaylistDetailPage() {
   }
 
   if (loading) {
-    return (
-      <div className="flex flex-1 items-center justify-center p-8">
-        <Spinner size="lg" />
-      </div>
-    );
+    return <EntityDetailPageSkeleton showPlayCount={false} />;
   }
 
   if (error || !playlist) {
@@ -86,12 +84,12 @@ export default function PlaylistDetailPage() {
       >
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end">
           {heroImage ? (
-            <img
+            <SkeletonMediaImage
               alt=""
-              className="size-44 shrink-0 rounded-lg object-cover shadow-2xl md:size-56"
-              height={224}
+              className="size-44 shrink-0 shadow-2xl md:size-56"
+              imageClassName="rounded-lg"
+              skeletonClassName="rounded-lg"
               src={heroImage}
-              width={224}
             />
           ) : (
             <div

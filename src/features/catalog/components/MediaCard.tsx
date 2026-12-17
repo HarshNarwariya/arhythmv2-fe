@@ -2,6 +2,8 @@ import { Button, Card } from "@heroui/react";
 import clsx from "clsx";
 import { FiPlay } from "react-icons/fi";
 
+import { SkeletonMediaImage } from "@/components/ui/SkeletonMediaImage";
+
 type MediaCardProps = {
   imageUrl?: string;
   imageAlt: string;
@@ -32,11 +34,12 @@ export function MediaCard({
       <Card.Content className="flex flex-col gap-3 p-0">
         <div className="relative aspect-square w-full overflow-hidden rounded-md bg-default/50 shadow-md shadow-black/20">
           {imageUrl ? (
-            <img
+            <SkeletonMediaImage
               alt={imageAlt}
-              className="h-full w-full object-cover select-none"
+              className="h-full w-full"
               draggable={false}
-              loading="lazy"
+              imageClassName="select-none"
+              skeletonClassName="rounded-md"
               src={imageUrl}
             />
           ) : (

@@ -9,13 +9,11 @@ import { BROWSE_PATHS } from "@/features/browse/browse-paths";
 import { CATALOG_HOME_SHELF_LIMIT, CATALOG_SHELF_SKELETON_COUNT } from "@/features/catalog/constants";
 import { usePopularArtists } from "@/features/catalog/hooks/usePopularArtists";
 import { usePlayer } from "@/features/player";
+import { createSkeletonKeys } from "@/components/ui/skeletons/skeleton-keys";
 import { resolveCatalogMediaUrl } from "@/lib/catalog-media";
 
 const SECTION_LIMIT = CATALOG_HOME_SHELF_LIMIT;
-const skeletonKeys = Array.from(
-  { length: CATALOG_SHELF_SKELETON_COUNT },
-  (_, index) => `artist-skeleton-${index}`,
-);
+const skeletonKeys = createSkeletonKeys("artist-skeleton", CATALOG_SHELF_SKELETON_COUNT);
 
 export function PopularArtistsSection() {
   const { artists, loading, error } = usePopularArtists(SECTION_LIMIT);

@@ -10,14 +10,12 @@ import { CATALOG_HOME_SHELF_LIMIT, CATALOG_SHELF_SKELETON_COUNT } from "@/featur
 import { useRecommendedForToday } from "@/features/catalog/hooks/useRecommendedForToday";
 import { usePlayer } from "@/features/player";
 import { useIsAuthenticated } from "@/hooks/useIsAuthenticated";
+import { createSkeletonKeys } from "@/components/ui/skeletons/skeleton-keys";
 import { resolveCatalogMediaUrl } from "@/lib/catalog-media";
 
 const SECTION_LIMIT = CATALOG_HOME_SHELF_LIMIT;
 
-const skeletonKeys = Array.from(
-  { length: CATALOG_SHELF_SKELETON_COUNT },
-  (_, index) => `recommended-skeleton-${index}`,
-);
+const skeletonKeys = createSkeletonKeys("recommended-skeleton", CATALOG_SHELF_SKELETON_COUNT);
 
 function formatArtistLine(artists: string[]) {
   return artists.join(", ");

@@ -1,4 +1,6 @@
-import { Spinner, Typography } from "@heroui/react";
+import { Typography } from "@heroui/react";
+
+import { PlaylistLibrarySkeleton } from "@/components/ui/skeletons";
 
 import { LibraryPlaylistItem } from "@/features/library/components/LibraryPlaylistItem";
 import { useMyPlaylists } from "@/features/library/hooks/useMyPlaylists";
@@ -33,14 +35,7 @@ export default function LibraryPlaylistsPage() {
         ) : null}
       </header>
 
-      {loading ? (
-        <div aria-busy="true" className="flex items-center gap-2" role="status">
-          <Spinner size="sm" />
-          <Typography className="text-muted" type="body-sm">
-            Loading playlists…
-          </Typography>
-        </div>
-      ) : null}
+      {loading ? <PlaylistLibrarySkeleton rows={8} /> : null}
 
       {error ? (
         <Typography className="text-danger" type="body-sm">

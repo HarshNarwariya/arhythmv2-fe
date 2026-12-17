@@ -1,4 +1,6 @@
-import { Spinner, Typography } from "@heroui/react";
+import { Typography } from "@heroui/react";
+
+import { EntityDetailPageSkeleton, TrackListSkeleton } from "@/components/ui/skeletons";
 import { useEffect, useMemo, useState } from "react";
 import { Navigate, useParams } from "react-router-dom";
 
@@ -18,6 +20,7 @@ export default function ArtistDetailPage() {
   const [artist, setArtist] = useState<CatalogArtistSummary | null>(null);
   const [songs, setSongs] = useState<CatalogPlaybackSong[]>([]);
   const [loading, setLoading] = useState(true);
+  const [tracksLoading, setTracksLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const {
@@ -64,9 +67,11 @@ export default function ArtistDetailPage() {
   useEffect(() => {
     if (Number.isNaN(artistId) || !isAuthenticated) {
       setSongs([]);
+      setTracksLoading(false);
       return;
     }
     let cancelled = false;
+    setTracksLoading(true);
 
     void catalogApi
       .getArtistTracks(artistId)
@@ -82,6 +87,7 @@ export default function ArtistDetailPage() {
       })
       .finally(() => {
         if (!cancelled) {
+          setTracksLoading(false);
           setLoading(false);
         }
       });
@@ -113,11 +119,7 @@ export default function ArtistDetailPage() {
   }
 
   if (loading && !artist) {
-    return (
-      <div className="flex flex-1 items-center justify-center p-8">
-        <Spinner size="lg" />
-      </div>
-    );
+    return <EntityDetailPageSkeleton imageShape="circle" />;
   }
 
   if (error || !artist) {
@@ -150,6 +152,8 @@ export default function ArtistDetailPage() {
       title={artist.name}
       onHeroPlayPause={onHeroPlayPause}
     >
+      {tracksLoading ? <TrackListSkeleton /> : null}
+      {!tracksLoading ? (
       <ul className="flex flex-col">
         {songs.map((song, index) => (
           <li key={song.id}>
@@ -167,7 +171,8 @@ export default function ArtistDetailPage() {
           </li>
         ))}
       </ul>
-      {isAuthenticated && songs.length === 0 ? (
+      ) : null}
+      {!tracksLoading && isAuthenticated && songs.length === 0 ? (
         <Typography className="text-muted px-3 py-4" type="body-sm">
           No tracks found for this artist.
         </Typography>

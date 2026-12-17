@@ -2,6 +2,7 @@ import { Avatar, Button, Card } from "@heroui/react";
 import clsx from "clsx";
 import { FiPlay } from "react-icons/fi";
 
+import { SkeletonMediaImage } from "@/components/ui/SkeletonMediaImage";
 import { artistInitials } from "@/features/catalog/utils/artist-initials";
 
 type ArtistCircleCardProps = {
@@ -29,19 +30,21 @@ export function ArtistCircleCard({
     >
       <Card.Content className="flex flex-col gap-3 p-0">
         <div className="relative aspect-square w-full">
-          <Avatar className="size-full rounded-full shadow-md shadow-black/20">
-            {imageUrl ? (
-              <Avatar.Image
-                alt={`${name} photo`}
-                className="object-cover"
-                loading="lazy"
-                src={imageUrl}
-              />
-            ) : null}
-            <Avatar.Fallback className="text-lg font-semibold">
-              {artistInitials(name)}
-            </Avatar.Fallback>
-          </Avatar>
+          {imageUrl ? (
+            <SkeletonMediaImage
+              alt={`${name} photo`}
+              className="size-full rounded-full shadow-md shadow-black/20"
+              imageClassName="rounded-full"
+              skeletonClassName="rounded-full"
+              src={imageUrl}
+            />
+          ) : (
+            <Avatar className="size-full rounded-full shadow-md shadow-black/20">
+              <Avatar.Fallback className="text-lg font-semibold">
+                {artistInitials(name)}
+              </Avatar.Fallback>
+            </Avatar>
+          )}
           <Button
             isIconOnly
             aria-label={`Play ${name}`}

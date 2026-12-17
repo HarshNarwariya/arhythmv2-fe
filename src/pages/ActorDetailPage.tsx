@@ -1,4 +1,6 @@
-import { Spinner, Typography } from "@heroui/react";
+import { Typography } from "@heroui/react";
+
+import { EntityDetailPageSkeleton } from "@/components/ui/skeletons";
 import { useEffect, useMemo, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 
@@ -66,11 +68,7 @@ export default function ActorDetailPage() {
   }
 
   if (loading) {
-    return (
-      <div className="flex flex-1 items-center justify-center p-8">
-        <Spinner size="lg" />
-      </div>
-    );
+    return <EntityDetailPageSkeleton imageShape="circle" showPlayCount={false} />;
   }
 
   if (error || !actor) {

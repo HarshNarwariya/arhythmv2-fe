@@ -1,6 +1,7 @@
 import { Typography } from "@heroui/react";
 import clsx from "clsx";
 
+import { SkeletonMediaImage } from "@/components/ui/SkeletonMediaImage";
 import type { CatalogAlbumSummary } from "@/features/catalog/types";
 import { resolveCatalogMediaUrl } from "@/lib/catalog-media";
 
@@ -25,12 +26,12 @@ export function CatalogAlbumListRow({ index, album, onOpen }: CatalogAlbumListRo
     >
       <span className="text-muted w-6 text-center text-sm tabular-nums">{index + 1}</span>
       {artworkUrl ? (
-        <img
+        <SkeletonMediaImage
           alt=""
-          className="size-10 shrink-0 rounded object-cover shadow-sm"
-          height={40}
+          className="size-10 shrink-0 shadow-sm"
+          imageClassName="rounded"
+          skeletonClassName="rounded"
           src={artworkUrl}
-          width={40}
         />
       ) : (
         <div aria-hidden className="bg-muted/30 size-10 shrink-0 rounded" />

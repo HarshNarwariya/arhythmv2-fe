@@ -1,6 +1,7 @@
 import { Typography } from "@heroui/react";
 import clsx from "clsx";
 
+import { SkeletonMediaImage } from "@/components/ui/SkeletonMediaImage";
 import type { PlayerTrack } from "@/features/player/types";
 
 type QueueTrackRowProps = {
@@ -23,12 +24,12 @@ export function QueueTrackRow({ track, isActive = false, onSelect }: QueueTrackR
       onClick={onSelect}
     >
       {track.artworkUrl ? (
-        <img
+        <SkeletonMediaImage
           alt=""
-          className="size-11 shrink-0 rounded object-cover"
-          height={44}
+          className="size-11 shrink-0"
+          imageClassName="rounded"
+          skeletonClassName="rounded"
           src={track.artworkUrl}
-          width={44}
         />
       ) : (
         <div aria-hidden className="bg-muted/30 size-11 shrink-0 rounded" />
