@@ -3,11 +3,13 @@ import clsx from "clsx";
 import { FiPlus } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 
-import type { SearchListItem } from "@/features/search/build-search-list-items";
 import {
-  actorSearchResultsPath,
-  languageSearchResultsPath,
-} from "@/features/search/search-paths";
+  actorPath,
+  albumPath,
+  artistPath,
+  languagePath,
+} from "@/features/catalog/catalog-paths";
+import type { SearchListItem } from "@/features/search/build-search-list-items";
 import {
   searchResultSubtitleClass,
   searchResultTitleClass,
@@ -16,17 +18,10 @@ import { resolveCatalogMediaUrl } from "@/lib/catalog-media";
 
 type SearchResultsListProps = {
   items: SearchListItem[];
-  onPlayAlbum: (id: number, title: string) => void;
-  onPlayArtist: (id: number, name: string) => void;
   onPlaySong: (id: number) => void;
 };
 
-export function SearchResultsList({
-  items,
-  onPlayAlbum,
-  onPlayArtist,
-  onPlaySong,
-}: SearchResultsListProps) {
+export function SearchResultsList({ items, onPlaySong }: SearchResultsListProps) {
   const navigate = useNavigate();
 
   if (items.length === 0) {
@@ -46,19 +41,19 @@ export function SearchResultsList({
         const onActivate = () => {
           switch (item.kind) {
             case "artist":
-              void onPlayArtist(item.id, item.title);
+              navigate(artistPath(item.id));
               break;
             case "album":
-              void onPlayAlbum(item.id, item.title);
+              navigate(albumPath(item.id));
               break;
             case "song":
               void onPlaySong(item.id);
               break;
             case "actor":
-              navigate(actorSearchResultsPath(item.id));
+              navigate(actorPath(item.id));
               break;
             case "language":
-              navigate(languageSearchResultsPath(item.id));
+              navigate(languagePath(item.id));
               break;
             default:
               break;

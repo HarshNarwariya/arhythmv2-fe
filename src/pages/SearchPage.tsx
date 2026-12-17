@@ -1,8 +1,9 @@
 import { Spinner, Typography } from "@heroui/react";
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { catalogApi } from "@/features/catalog/api/catalog-api";
+import { albumPath, artistPath } from "@/features/catalog/catalog-paths";
 import { usePlayer } from "@/features/player/use-player";
 import {
   buildSearchListItems,
@@ -17,6 +18,7 @@ import type { CatalogSearchResponse } from "@/features/search/types";
 const SEARCH_PAGE_LIMIT = 24;
 
 export default function SearchPage() {
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const query = searchParams.get("q")?.trim() ?? "";
   const actorId = searchParams.get("actor_id");
@@ -80,6 +82,24 @@ export default function SearchPage() {
     [data, filter, topHit],
   );
 
+  const openTopHit = () => {
+    if (!topHit) {
+      return;
+    }
+    switch (topHit.kind) {
+      case "artist":
+        navigate(artistPath(topHit.id));
+        break;
+      case "album":
+        navigate(albumPath(topHit.id));
+        break;
+      case "song":
+        break;
+      default:
+        break;
+    }
+  };
+
   const playTopHit = () => {
     if (!topHit) {
       return;
@@ -139,13 +159,14 @@ export default function SearchPage() {
 
         {!loading && data ? (
           <div className="flex w-full flex-col gap-4">
-            {topHit ? <SearchTopHitCard hit={topHit} onPlay={playTopHit} /> : null}
-            <SearchResultsList
-              items={listItems}
-              onPlayAlbum={playAlbum}
-              onPlayArtist={playArtist}
-              onPlaySong={playSongById}
-            />
+            {topHit ? (
+              <SearchTopHitCard
+                hit={topHit}
+                onOpen={topHit.kind === "song" ? playTopHit : openTopHit}
+                onPlay={playTopHit}
+              />
+            ) : null}
+            <SearchResultsList items={listItems} onPlaySong={playSongById} />
             {topHit === null && listItems.length === 0 ? (
               <Typography className="text-muted-foreground py-8 text-center text-sm" type="body-sm">
                 No matches found.

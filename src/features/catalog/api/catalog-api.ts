@@ -2,6 +2,7 @@ import { apiClient } from "@/api/client";
 import type {
   CatalogPlaybackSong,
   CatalogPlaybackSongListResponse,
+  CatalogAlbumSummary,
   CatalogArtistSummary,
   CatalogPlaylistDetail,
   PopularAlbumsAndSinglesResponse,
@@ -33,6 +34,29 @@ export const catalogApi = {
   },
   getArtist(artistId: number) {
     return apiClient.get<CatalogArtistSummary>(`${CATALOG_PREFIX}/artists/${artistId}/`);
+  },
+  getAlbum(albumId: number) {
+    return apiClient.get<CatalogAlbumSummary>(`${CATALOG_PREFIX}/albums/${albumId}/`);
+  },
+  getActor(actorId: number) {
+    return apiClient.get<CatalogArtistSummary>(`${CATALOG_PREFIX}/actors/${actorId}/`);
+  },
+  getActorAlbums(actorId: number, limit = 24) {
+    return apiClient.get<{ results: CatalogAlbumSummary[] }>(
+      `${CATALOG_PREFIX}/actors/${actorId}/albums/`,
+      { params: { limit } },
+    );
+  },
+  getLanguage(languageId: number) {
+    return apiClient.get<{ id: number; name: string }>(
+      `${CATALOG_PREFIX}/languages/${languageId}/`,
+    );
+  },
+  getLanguageTracks(languageId: number, limit = 200) {
+    return apiClient.get<CatalogPlaybackSongListResponse>(
+      `${CATALOG_PREFIX}/languages/${languageId}/tracks/`,
+      { params: { limit } },
+    );
   },
   getPopularArtists(limit = 12) {
     return apiClient.get<PopularArtistsResponse>(`${CATALOG_PREFIX}/popular-artists/`, {

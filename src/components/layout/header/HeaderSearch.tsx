@@ -16,17 +16,17 @@ import { parseSearchFilter } from "@/features/search/search-filters";
 
 import { siteConfig } from "@/config/site";
 import { catalogApi } from "@/features/catalog/api/catalog-api";
+import {
+  actorPath,
+  albumPath,
+  artistPath,
+  languagePath,
+} from "@/features/catalog/catalog-paths";
 import { usePlayer } from "@/features/player/use-player";
 import { buildSearchSuggestions } from "@/features/search/build-search-suggestions";
 import { SearchMatchText } from "@/features/search/components/SearchMatchText";
 import { useDebouncedValue } from "@/features/search/hooks/useDebouncedValue";
-import {
-  actorSearchResultsPath,
-  EMPTY_SEARCH_PATH,
-  hasSearchQuery,
-  languageSearchResultsPath,
-  searchResultsPath,
-} from "@/features/search/search-paths";
+import { EMPTY_SEARCH_PATH, hasSearchQuery, searchResultsPath } from "@/features/search/search-paths";
 import {
   searchDropdownHintClass,
   searchDropdownKbdClass,
@@ -128,7 +128,7 @@ export function HeaderSearch({ className }: HeaderSearchProps) {
   const headerDropdownEnabled = !onSearchRoute;
   const urlQuery = onSearchRoute ? (searchParams.get("q") ?? "") : null;
 
-  const { playAlbum, playArtist, playSongById } = usePlayer();
+  const { playSongById } = usePlayer();
 
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -255,12 +255,12 @@ export function HeaderSearch({ className }: HeaderSearchProps) {
           navigate(searchResultsPath(item.label));
           break;
         case "artist":
-          void playArtist(item.artistId, item.name);
-          inputRef.current?.focus();
+          close();
+          navigate(artistPath(item.artistId));
           break;
         case "album":
-          void playAlbum(item.albumId, item.title);
-          inputRef.current?.focus();
+          close();
+          navigate(albumPath(item.albumId));
           break;
         case "song":
           void playSongById(item.songId);
@@ -268,17 +268,17 @@ export function HeaderSearch({ className }: HeaderSearchProps) {
           break;
         case "actor":
           close();
-          navigate(actorSearchResultsPath(item.actorId));
+          navigate(actorPath(item.actorId));
           break;
         case "language":
           close();
-          navigate(languageSearchResultsPath(item.languageId));
+          navigate(languagePath(item.languageId));
           break;
         default:
           break;
       }
     },
-    [close, navigate, playAlbum, playArtist, playSongById],
+    [close, navigate, playSongById],
   );
 
   const submitSearch = useCallback(() => {

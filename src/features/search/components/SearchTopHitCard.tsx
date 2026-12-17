@@ -6,22 +6,30 @@ import { resolveCatalogMediaUrl } from "@/lib/catalog-media";
 
 type SearchTopHitCardProps = {
   hit: SearchTopHit;
+  onOpen: () => void;
   onPlay: () => void;
   className?: string;
 };
 
-export function SearchTopHitCard({ hit, onPlay, className }: SearchTopHitCardProps) {
+export function SearchTopHitCard({ hit, onOpen, onPlay, className }: SearchTopHitCardProps) {
   const imageUrl = resolveCatalogMediaUrl(hit.imageUrl);
   const isRound = hit.kind === "artist";
 
   return (
-    <button
+    <div
       className={clsx(
-        "bg-default/45 hover:bg-default/55 flex w-full items-center gap-4 rounded-lg p-3 text-left transition-colors",
+        "bg-default/45 hover:bg-default/55 flex w-full cursor-pointer items-center gap-4 rounded-lg p-3 text-left transition-colors",
         className,
       )}
-      type="button"
-      onClick={onPlay}
+      role="button"
+      tabIndex={0}
+      onClick={onOpen}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onOpen();
+        }
+      }}
     >
       {imageUrl ? (
         <img
@@ -49,12 +57,17 @@ export function SearchTopHitCard({ hit, onPlay, className }: SearchTopHitCardPro
         <p className="text-foreground line-clamp-2 text-base font-bold leading-snug">{hit.title}</p>
         <p className="text-muted-foreground mt-0.5 truncate text-sm">{hit.subtitle}</p>
       </div>
-      <span
-        aria-hidden
+      <button
+        aria-label={`Play ${hit.title}`}
         className="bg-success text-background inline-flex size-12 shrink-0 items-center justify-center rounded-full shadow-lg"
+        type="button"
+        onClick={(event) => {
+          event.stopPropagation();
+          onPlay();
+        }}
       >
         <FiPlay className="ms-0.5 size-6" fill="currentColor" />
-      </span>
-    </button>
+      </button>
+    </div>
   );
 }

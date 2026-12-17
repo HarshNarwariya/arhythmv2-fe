@@ -10,6 +10,10 @@ import CatalogBrowsePage from "@/pages/CatalogBrowsePage";
 import IndexPage from "@/pages/index";
 import LibraryPlaylistsPage from "@/pages/LibraryPlaylistsPage";
 import NotFoundPage from "@/pages/NotFoundPage";
+import ActorDetailPage from "@/pages/ActorDetailPage";
+import AlbumDetailPage from "@/pages/AlbumDetailPage";
+import ArtistDetailPage from "@/pages/ArtistDetailPage";
+import LanguageDetailPage from "@/pages/LanguageDetailPage";
 import PlaylistDetailPage from "@/pages/PlaylistDetailPage";
 import SearchPage from "@/pages/SearchPage";
 
@@ -22,6 +26,10 @@ export function AppRoutes() {
         <Route element={<LibraryPlaylistsPage />} path="/library/playlists" />
         <Route element={<PlaylistDetailPage />} path="/playlist/:id" />
         <Route element={<SearchPage />} path="/search" />
+        <Route element={<ArtistDetailPage />} path="/artist/:id" />
+        <Route element={<AlbumDetailPage />} path="/album/:id" />
+        <Route element={<ActorDetailPage />} path="/actor/:id" />
+        <Route element={<LanguageDetailPage />} path="/language/:id" />
         <Route element={<NotFoundPage />} path="*" />
       </Route>
       <Route element={<LoginPage />} path="/auth/login" />
