@@ -4,10 +4,19 @@ import { catalogApi } from "@/features/catalog/api/catalog-api";
 import { likedSongsApi } from "@/features/liked-songs/api/liked-songs-api";
 import type { CatalogPlaybackSong } from "@/features/catalog/types";
 import {
+  bindPlayerSession,
+  cancelPlayerRestore,
+  requestPlaybackRestore,
+} from "@/features/player/bind-player-session";
+import {
   mapPlaybackSongToPlayerTrack,
   mapPlaybackSongsToPlayerTracks,
 } from "@/features/player/map-playback-song";
 import { playerAudioRef } from "@/features/player/player-audio-ref";
+import {
+  previewTrackFromPointer,
+  readPlayerSession,
+} from "@/features/player/player-session";
 import { requirePlaybackAuth } from "@/features/player/require-playback-auth";
 import type { PlayContext, PlayerTrack, RepeatMode } from "@/features/player/types";
 import { notifyApiError, notifyError } from "@/lib/notify";
@@ -45,12 +54,24 @@ type PlayerStoreState = {
   fullscreenOpen: boolean;
 };
 
+export type LoadQueueOptions = {
+  positionSeconds?: number;
+  autoplay?: boolean;
+  /** Internal: session restore must not cancel itself. */
+  restored?: boolean;
+};
+
 type PlayerStoreActions = {
   setQueuePanelOpen: (open: boolean) => void;
   toggleQueuePanel: () => void;
   setFullscreenOpen: (open: boolean) => void;
   toggleFullscreen: () => void;
-  loadQueue: (tracks: PlayerTrack[], startIndex: number, context: PlayContext | null) => void;
+  loadQueue: (
+    tracks: PlayerTrack[],
+    startIndex: number,
+    context: PlayContext | null,
+    options?: LoadQueueOptions,
+  ) => void;
   playPlaybackSongs: (
     songs: CatalogPlaybackSong[],
     options?: { startSongId?: number; context?: PlayContext },
@@ -77,17 +98,20 @@ type PlayerStoreActions = {
 
 export type PlayerStore = PlayerStoreState & PlayerStoreActions;
 
+const savedSession = readPlayerSession();
+const savedPlayback = savedSession?.playback ?? null;
+
 export const usePlayerStore = create<PlayerStore>((set, get) => ({
-  queue: [],
+  queue: savedPlayback ? [previewTrackFromPointer(savedPlayback)] : [],
   queueIndex: 0,
   isPlaying: false,
-  positionSeconds: 0,
-  durationSeconds: 0,
-  shuffle: false,
-  repeat: "off",
-  volume: 72,
-  muted: false,
-  playContext: null,
+  positionSeconds: savedPlayback?.positionSeconds ?? 0,
+  durationSeconds: savedPlayback?.display.durationSeconds ?? 0,
+  shuffle: savedSession?.shuffle ?? false,
+  repeat: savedSession?.repeat ?? "off",
+  volume: savedSession?.volume ?? 72,
+  muted: savedSession?.muted ?? false,
+  playContext: savedPlayback?.context ?? null,
   queuePanelOpen: false,
   fullscreenOpen: false,
 
@@ -120,18 +144,23 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
     set({ queuePanelOpen: true });
   },
 
-  loadQueue: (tracks, startIndex, context) => {
+  loadQueue: (tracks, startIndex, context, options) => {
+    if (!options?.restored) {
+      cancelPlayerRestore();
+    }
     if (tracks.length === 0) {
       notifyError("No playable tracks found.");
       return;
     }
     const index = Math.max(0, Math.min(startIndex, tracks.length - 1));
+    const track = tracks[index];
     set({
       queue: tracks,
       queueIndex: index,
       playContext: context,
-      positionSeconds: 0,
-      isPlaying: true,
+      positionSeconds: options?.positionSeconds ?? 0,
+      durationSeconds: track?.durationSeconds ?? 0,
+      isPlaying: options?.autoplay ?? true,
       ...queuePanelPatch(tracks, index),
     });
   },
@@ -230,10 +259,15 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
 
   togglePlayPause: () => {
     const { queue, queueIndex, isPlaying } = get();
-    if (!queue[queueIndex]) {
+    const track = queue[queueIndex];
+    if (!track) {
       return;
     }
     if (!isPlaying && !requirePlaybackAuth()) {
+      return;
+    }
+    if (!track.streamUrl) {
+      requestPlaybackRestore(true);
       return;
     }
     set({ isPlaying: !isPlaying });
@@ -338,3 +372,5 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
 export function selectCurrentTrack(state: PlayerStoreState): PlayerTrack | null {
   return state.queue[state.queueIndex] ?? null;
 }
+
+bindPlayerSession(usePlayerStore);

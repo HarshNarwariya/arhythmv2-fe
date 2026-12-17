@@ -16,6 +16,7 @@ export function PlayerAudioEngine() {
 
   const currentTrack = usePlayerStore(selectCurrentTrack);
   const isPlaying = usePlayerStore((state) => state.isPlaying);
+  const resumeAtRef = useRef<number | null>(null);
   const volume = usePlayerStore((state) => state.volume);
   const muted = usePlayerStore((state) => state.muted);
   const next = usePlayerStore((state) => state.next);
@@ -39,12 +40,14 @@ export function PlayerAudioEngine() {
 
   useEffect(() => {
     const audio = audioRef.current;
-    if (!audio || !currentTrack) {
+    if (!audio || !currentTrack?.streamUrl) {
       return;
     }
+    const position = usePlayerStore.getState().positionSeconds;
+    resumeAtRef.current = position > 0.25 ? position : null;
     audio.src = currentTrack.streamUrl;
     audio.load();
-  }, [currentTrack]);
+  }, [currentTrack?.id, currentTrack?.streamUrl]);
 
   useEffect(() => {
     if (!currentTrack) {
@@ -61,7 +64,8 @@ export function PlayerAudioEngine() {
 
   useEffect(() => {
     const audio = audioRef.current;
-    if (!audio || !currentTrack) {
+    if (!audio || !currentTrack?.streamUrl) {
+      audio?.pause();
       return;
     }
     if (isPlaying) {
@@ -72,7 +76,7 @@ export function PlayerAudioEngine() {
     } else {
       audio.pause();
     }
-  }, [currentTrack, isPlaying, setIsPlaying]);
+  }, [currentTrack?.id, currentTrack?.streamUrl, isPlaying, setIsPlaying]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -88,8 +92,25 @@ export function PlayerAudioEngine() {
       return;
     }
 
-    const onTimeUpdate = () => setPositionSeconds(audio.currentTime);
-    const onLoadedMetadata = () => setDurationSeconds(audio.duration || 0);
+    const onTimeUpdate = () => {
+      if (resumeAtRef.current != null) {
+        return;
+      }
+      setPositionSeconds(audio.currentTime);
+    };
+    const onLoadedMetadata = () => {
+      const resumeAt = resumeAtRef.current;
+      if (
+        resumeAt != null &&
+        Number.isFinite(audio.duration) &&
+        resumeAt < audio.duration - 0.25
+      ) {
+        audio.currentTime = resumeAt;
+        setPositionSeconds(resumeAt);
+      }
+      resumeAtRef.current = null;
+      setDurationSeconds(audio.duration || 0);
+    };
     const onEnded = () => next();
 
     audio.addEventListener("timeupdate", onTimeUpdate);
