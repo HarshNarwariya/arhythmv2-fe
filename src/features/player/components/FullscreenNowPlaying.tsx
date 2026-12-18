@@ -1,4 +1,4 @@
-import { Button, Typography } from "@heroui/react";
+import { Button, Skeleton, Typography } from "@heroui/react";
 import clsx from "clsx";
 import { motion } from "framer-motion";
 import { useEffect, useRef } from "react";
@@ -72,11 +72,13 @@ function FullscreenNowPlayingLayer({
   const scrollRef = useRef<HTMLElement>(null);
 
   const { song, primaryArtist } = useNowPlayingDetails(currentTrack.id);
+  const loadedSong = song?.id === currentTrack.id ? song : null;
 
-  const heroArt =
-    resolveCatalogMediaUrl(song?.thumbnail_1200) ||
-    currentTrack.artworkUrl ||
-    resolveCatalogMediaUrl(song?.thumbnail_300);
+  const heroArt = loadedSong
+    ? resolveCatalogMediaUrl(loadedSong.thumbnail_1200) ||
+      resolveCatalogMediaUrl(loadedSong.thumbnail_300) ||
+      currentTrack.artworkUrl
+    : undefined;
 
   const paletteBackground = useArtworkPalette(heroArt);
   const artistHeroImage = resolveCatalogMediaUrl(primaryArtist?.thumbnail_1200);
@@ -177,31 +179,28 @@ function FullscreenNowPlayingLayer({
             className="pointer-events-none sticky top-0 z-0 flex items-center justify-center"
             style={{ height: "min(68vh, 680px)" }}
           >
-            {heroArt ? (
-              <motion.img
-                key={heroArt}
-                alt=""
-                className="max-h-[min(52vh,520px)] w-auto max-w-[min(92vw,520px)] rounded-xl object-cover shadow-2xl will-change-transform"
-                src={heroArt}
-                style={{
-                  opacity: heroOpacity,
-                  y: heroY,
-                  scale: heroScale,
-                  transformOrigin: "center top",
-                }}
-              />
-            ) : (
-              <motion.div
-                aria-hidden
-                className="bg-white/10 size-[min(92vw,520px)] max-h-[min(52vh,520px)] rounded-xl"
-                style={{
-                  opacity: heroOpacity,
-                  y: heroY,
-                  scale: heroScale,
-                  transformOrigin: "center top",
-                }}
-              />
-            )}
+            <motion.div
+              className="size-[min(92vw,52vh,520px)] overflow-hidden rounded-xl shadow-2xl will-change-transform"
+              style={{
+                opacity: heroOpacity,
+                y: heroY,
+                scale: heroScale,
+                transformOrigin: "center top",
+              }}
+            >
+              {heroArt ? (
+                <SkeletonMediaImage
+                  alt=""
+                  className="size-full"
+                  imageClassName="rounded-xl"
+                  loading="eager"
+                  skeletonClassName="rounded-xl"
+                  src={heroArt}
+                />
+              ) : (
+                <Skeleton aria-hidden className="block size-full rounded-xl" />
+              )}
+            </motion.div>
           </div>
           <div
             aria-hidden
@@ -272,7 +271,7 @@ function AboutArtistCard({
   return (
     <article
       className={clsx(
-        "relative aspect-square w-full max-w-md overflow-hidden rounded-xl bg-black/25 backdrop-blur-sm md:max-w-none",
+        "relative aspect-square w-full max-w-md self-start overflow-hidden rounded-xl bg-black/25 backdrop-blur-sm md:max-w-none",
         className,
       )}
     >
@@ -286,7 +285,7 @@ function AboutArtistCard({
         />
       ) : null}
       <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/10" />
-      <div className="relative flex h-full flex-col justify-end p-5">
+      <div className="absolute inset-0 flex flex-col justify-end p-5">
         <Typography className="mb-2 text-lg font-bold text-white" type="body-sm">
           About the artist
         </Typography>
