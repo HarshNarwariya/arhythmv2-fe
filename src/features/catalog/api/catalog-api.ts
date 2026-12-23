@@ -72,6 +72,15 @@ export const catalogApi = {
   getSong(songId: number) {
     return apiClient.get<CatalogPlaybackSong>(`${CATALOG_PREFIX}/songs/${songId}/`);
   },
+  getNextRecommendation(afterSongId?: number) {
+    const params =
+      afterSongId != null && Number.isFinite(afterSongId)
+        ? { after_song_id: afterSongId }
+        : undefined;
+    return apiClient.get<CatalogPlaybackSong>(`${CATALOG_PREFIX}/songs/next-recommendation/`, {
+      params,
+    });
+  },
   getAlbumTracks(albumId: number, limit = 200) {
     return apiClient.get<CatalogPlaybackSongListResponse>(
       `${CATALOG_PREFIX}/albums/${albumId}/tracks/`,

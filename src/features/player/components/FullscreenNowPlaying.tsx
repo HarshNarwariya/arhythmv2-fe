@@ -2,9 +2,10 @@ import { Button, Skeleton, Typography } from "@heroui/react";
 import clsx from "clsx";
 import { motion } from "framer-motion";
 import { useEffect, useRef } from "react";
-import { LuEllipsis, LuMicVocal, LuMinimize2 } from "react-icons/lu";
+import { LuEllipsis, LuMinimize2 } from "react-icons/lu";
 
 import { MusicPlayerBarContent } from "@/components/layout/music-player/MusicPlayerBarContent";
+import { PlayerRecommendationToggle } from "@/components/layout/music-player/PlayerRecommendationToggle";
 import { SkeletonMediaImage } from "@/components/ui/SkeletonMediaImage";
 import { playerIconMdClass } from "@/components/layout/music-player/player-icon-styles";
 import { useArtworkPalette } from "@/features/player/hooks/useArtworkPalette";
@@ -140,15 +141,7 @@ function FullscreenNowPlayingLayer({
           </Typography>
         </div>
         <div className="flex shrink-0 items-center gap-1">
-          <Button
-            aria-label="Lyrics (coming soon)"
-            isDisabled
-            isIconOnly
-            size="sm"
-            variant="ghost"
-          >
-            <LuMicVocal aria-hidden className={playerIconMdClass} />
-          </Button>
+          <PlayerRecommendationToggle className="text-white" />
           <Button
             aria-label="More options (coming soon)"
             isDisabled

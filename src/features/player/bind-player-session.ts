@@ -187,6 +187,7 @@ function schedulePersist(state: PlayerSessionSource, previous: PlayerSessionSour
     state.volume !== previous.volume ||
     state.muted !== previous.muted ||
     state.shuffle !== previous.shuffle ||
+    state.recommendationMode !== previous.recommendationMode ||
     state.repeat !== previous.repeat ||
     track?.id !== previousTrack?.id ||
     state.playContext !== previous.playContext ||

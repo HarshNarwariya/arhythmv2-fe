@@ -4,13 +4,13 @@ import {
   LuAirplay,
   LuListMusic,
   LuMaximize2,
-  LuMicVocal,
   LuPictureInPicture2,
   LuVolume2,
   LuVolumeX,
 } from "react-icons/lu";
 
 import { playerIconMdClass } from "@/components/layout/music-player/player-icon-styles";
+import { PlayerRecommendationToggle } from "@/components/layout/music-player/PlayerRecommendationToggle";
 import { PlayerSlider } from "@/components/layout/music-player/PlayerSlider";
 import { usePlayer } from "@/features/player";
 
@@ -31,16 +31,7 @@ export function PlayerUtilityActions() {
 
   return (
     <div className="flex flex-1 items-center justify-end gap-1 sm:gap-2">
-      <Button
-        aria-label="Lyrics (coming soon)"
-        className="hidden lg:inline-flex"
-        isDisabled
-        isIconOnly
-        size="sm"
-        variant="ghost"
-      >
-        <LuMicVocal aria-hidden className={playerIconMdClass} />
-      </Button>
+      <PlayerRecommendationToggle className="hidden lg:inline-flex" />
       <Button
         aria-expanded={queueActive}
         aria-label="Queue"

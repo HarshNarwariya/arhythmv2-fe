@@ -32,6 +32,8 @@ function pickShuffleIndex(length: number, currentIndex: number) {
   return next;
 }
 
+let recommendationFetchInFlight = false;
+
 function queuePanelPatch(queue: PlayerTrack[], queueIndex: number) {
   if (!queue[queueIndex]) {
     return { queuePanelOpen: false as const };
@@ -46,6 +48,7 @@ type PlayerStoreState = {
   positionSeconds: number;
   durationSeconds: number;
   shuffle: boolean;
+  recommendationMode: boolean;
   repeat: RepeatMode;
   volume: number;
   muted: boolean;
@@ -88,6 +91,9 @@ type PlayerStoreActions = {
   next: () => void;
   previous: () => void;
   setShuffle: (value: boolean) => void;
+  setRecommendationMode: (value: boolean) => void;
+  toggleRecommendationMode: () => void;
+  playNextRecommendation: () => Promise<void>;
   setRepeat: (mode: RepeatMode) => void;
   setVolume: (value: number) => void;
   setMuted: (value: boolean) => void;
@@ -108,6 +114,7 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
   positionSeconds: savedPlayback?.positionSeconds ?? 0,
   durationSeconds: savedPlayback?.display.durationSeconds ?? 0,
   shuffle: savedSession?.shuffle ?? false,
+  recommendationMode: savedSession?.recommendationMode ?? false,
   repeat: savedSession?.repeat ?? "off",
   volume: savedSession?.volume ?? 72,
   muted: savedSession?.muted ?? false,
@@ -282,17 +289,32 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
   },
 
   playIndex: (index) => {
-    const { queue } = get();
+    const { queue, queueIndex } = get();
     if (index < 0 || index >= queue.length) {
       set({ isPlaying: false, ...queuePanelPatch(queue, index) });
       return;
     }
+    const restartingSameTrack = index === queueIndex;
     set({
       queueIndex: index,
       positionSeconds: 0,
       isPlaying: true,
       ...queuePanelPatch(queue, index),
     });
+    if (restartingSameTrack) {
+      const audio = playerAudioRef.current;
+      if (audio) {
+        try {
+          audio.currentTime = 0;
+        } catch {
+          // Ignore seek failures on unsupported streams.
+        }
+        void audio.play().catch(() => {
+          set({ isPlaying: false });
+          notifyError("Playback failed. Check the audio URL or network.");
+        });
+      }
+    }
   },
 
   playQueueIndex: (index) => {
@@ -303,13 +325,31 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
   },
 
   next: () => {
-    const { queue, queueIndex, repeat, shuffle } = get();
-    if (queue.length === 0) {
+    const { queue, queueIndex, repeat, shuffle, recommendationMode } = get();
+    if (queue.length === 0 && !recommendationMode) {
       return;
     }
-    if (repeat === "one") {
-      get().seek(0);
-      set({ isPlaying: true });
+    if (repeat === "one" && queue.length > 0) {
+      set({ positionSeconds: 0, isPlaying: true });
+      const audio = playerAudioRef.current;
+      if (audio) {
+        try {
+          audio.currentTime = 0;
+        } catch {
+          // Ignore seek failures on unsupported streams.
+        }
+        void audio.play().catch(() => {
+          set({ isPlaying: false });
+          notifyError("Playback failed. Check the audio URL or network.");
+        });
+      }
+      return;
+    }
+    if (recommendationMode) {
+      void get().playNextRecommendation();
+      return;
+    }
+    if (queue.length === 0) {
       return;
     }
     if (shuffle) {
@@ -350,7 +390,55 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
     }
   },
 
-  setShuffle: (value) => set({ shuffle: value }),
+  setShuffle: (value) =>
+    set(value ? { shuffle: true, recommendationMode: false } : { shuffle: false }),
+
+  setRecommendationMode: (value) => {
+    if (value && !requirePlaybackAuth()) {
+      return;
+    }
+    set(value ? { recommendationMode: true, shuffle: false } : { recommendationMode: false });
+    if (value) {
+      const { queue, queueIndex } = get();
+      if (queue[queueIndex]) {
+        set({ playContext: { type: "recommendations" } });
+        return;
+      }
+      void get().playNextRecommendation();
+    }
+  },
+
+  toggleRecommendationMode: () => {
+    get().setRecommendationMode(!get().recommendationMode);
+  },
+
+  playNextRecommendation: async () => {
+    if (recommendationFetchInFlight) {
+      return;
+    }
+    if (!requirePlaybackAuth()) {
+      set({ recommendationMode: false });
+      return;
+    }
+    recommendationFetchInFlight = true;
+    const afterSongId = get().queue[get().queueIndex]?.id;
+    try {
+      const { data } = await catalogApi.getNextRecommendation(afterSongId);
+      const track = mapPlaybackSongToPlayerTrack(data);
+      if (!track) {
+        notifyError("Recommendation is not playable.");
+        set({ isPlaying: false });
+        return;
+      }
+      get().loadQueue([track], 0, { type: "recommendations" });
+    } catch (error: unknown) {
+      notifyApiError(error, "Could not load recommendation");
+      set({ isPlaying: false });
+    } finally {
+      recommendationFetchInFlight = false;
+    }
+  },
+
   setRepeat: (mode) => set({ repeat: mode }),
 
   setVolume: (value) => {

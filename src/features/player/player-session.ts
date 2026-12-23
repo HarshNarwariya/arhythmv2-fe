@@ -23,6 +23,7 @@ export type PlayerSession = {
   volume: number;
   muted: boolean;
   shuffle: boolean;
+  recommendationMode?: boolean;
   repeat: RepeatMode;
   playback: PlayerPlaybackPointer | null;
 };
@@ -31,6 +32,7 @@ export type PlayerSessionSource = {
   volume: number;
   muted: boolean;
   shuffle: boolean;
+  recommendationMode: boolean;
   repeat: RepeatMode;
   queue: PlayerTrack[];
   queueIndex: number;
@@ -68,6 +70,7 @@ export function sessionFromPlayerState(state: PlayerSessionSource): PlayerSessio
     volume: clampVolume(state.volume),
     muted: state.muted,
     shuffle: state.shuffle,
+    recommendationMode: state.recommendationMode,
     repeat: state.repeat,
     playback: track
       ? {
@@ -112,6 +115,7 @@ function parsePlayerSession(value: unknown): PlayerSession | null {
     volume: clampVolume(record.volume),
     muted: record.muted === true,
     shuffle: record.shuffle === true,
+    recommendationMode: record.recommendationMode === true,
     repeat,
     playback: parsePlayback(record.playback),
   };
