@@ -1,6 +1,6 @@
 import { Button, Skeleton, Typography } from "@heroui/react";
 import { useCallback, useEffect, useMemo } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 
 import { HyakutakePageMain } from "@/features/hyakutake/components/HyakutakePageMain";
 import { HyakutakePlayBreadcrumbs } from "@/features/hyakutake/components/play/HyakutakePlayBreadcrumbs";
@@ -9,7 +9,11 @@ import { HyakutakePlayFooterNav } from "@/features/hyakutake/components/play/Hya
 import { HyakutakePlayMediaViewport } from "@/features/hyakutake/components/play/HyakutakePlayMediaViewport";
 import { HyakutakePlayPlaybackSettings } from "@/features/hyakutake/components/play/HyakutakePlayPlaybackSettings";
 import { useHyakutakeAlbumPlaylist } from "@/features/hyakutake/hooks/useHyakutakeAlbumPlaylist";
+import { useHyakutakeContinueWatchingProgress } from "@/features/hyakutake/hooks/useHyakutakeContinueWatchingProgress";
 import { useHyakutakeMedia } from "@/features/hyakutake/hooks/useHyakutakeMedia";
+import { useHyakutakeContinueWatchingStore } from "@/features/hyakutake/store/hyakutake-continue-watching-store";
+import { useHyakutakeHistoryStore } from "@/features/hyakutake/store/hyakutake-history-store";
+import type { HyakutakePlayLocationState } from "@/features/hyakutake/types/play-location-state";
 import { HYAKUTAKE_HOME_PATH, hyakutakePlayPath } from "@/features/hyakutake/hyakutake-paths";
 import {
   findPlaylistIndex,
@@ -21,18 +25,33 @@ import { formatDocumentTitle } from "@/routes/document-title";
 
 export default function HyakutakePlayPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { id } = useParams<{ id: string }>();
   const mediaId = id ? Number(id) : Number.NaN;
   const { media, loading, error } = useHyakutakeMedia(mediaId);
   const { playlist } = useHyakutakeAlbumPlaylist(media?.album_id);
   const autoplayNext = useHyakutakePlaybackPreferences((state) => state.autoplayNext);
   const playOrder = useHyakutakePlaybackPreferences((state) => state.playOrder);
+  const savedEntry = useHyakutakeContinueWatchingStore((state) => state.byMediaId[mediaId]);
+  const playLocationState = location.state as HyakutakePlayLocationState | null;
+  const autoResumeSeconds = playLocationState?.autoResumeSeconds;
+  const { reportProgress, flushProgress, clearProgress } = useHyakutakeContinueWatchingProgress(
+    media ?? null,
+  );
+  const recordHistoryVisit = useHyakutakeHistoryStore((state) => state.recordVisit);
 
   useEffect(() => {
     if (media?.title) {
       document.title = formatDocumentTitle(media.title);
     }
   }, [media?.title]);
+
+  useEffect(() => {
+    if (!media) {
+      return;
+    }
+    recordHistoryVisit(media);
+  }, [media, recordHistoryVisit]);
 
   const playlistIndex = useMemo(
     () => findPlaylistIndex(playlist, mediaId),
@@ -123,7 +142,15 @@ export default function HyakutakePlayPage() {
             mediaTitle={media.title}
             positionLabel={positionLabel}
           />
-          <HyakutakePlayMediaViewport media={media} onPlaybackEnded={handlePlaybackEnded} />
+          <HyakutakePlayMediaViewport
+            autoResumeSeconds={autoResumeSeconds}
+            media={media}
+            savedResumeSeconds={savedEntry?.currentTimeSeconds}
+            onPlaybackEnded={handlePlaybackEnded}
+            onProgress={reportProgress}
+            onProgressFlush={flushProgress}
+            onStartOver={clearProgress}
+          />
           <HyakutakePlayDetailsCard
             media={media}
             playbackSlot={<HyakutakePlayPlaybackSettings />}

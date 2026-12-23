@@ -1,27 +1,31 @@
-import { Button, Spinner } from "@heroui/react";
+import { Spinner } from "@heroui/react";
 import clsx from "clsx";
-import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  FiMaximize,
-  FiPause,
-  FiPlay,
-  FiSkipBack,
-  FiSkipForward,
-} from "react-icons/fi";
+  MediaControlBar,
+  MediaController,
+  MediaFullscreenButton,
+  MediaPlayButton,
+  MediaSeekBackwardButton,
+  MediaSeekForwardButton,
+  MediaTimeDisplay,
+  MediaTimeRange,
+} from "media-chrome/react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import ReactPlayer from "react-player";
 
-import { formatPlayerTime } from "@/features/hyakutake/lib/format-player-time";
+import { HyakutakePlayResumePrompt } from "@/features/hyakutake/components/play/HyakutakePlayResumePrompt";
+import { useHyakutakePlayerResume } from "@/features/hyakutake/hooks/useHyakutakePlayerResume";
 
 type HyakutakePlayVideoPlayerProps = {
   src: string;
   poster?: string;
   onEnded?: () => void;
   className?: string;
-};
-
-const SKIP_SECONDS = 10;
-
-type VideoElementWithWebkit = HTMLVideoElement & {
-  webkitRequestFullscreen?: () => void;
+  savedResumeSeconds?: number;
+  autoResumeSeconds?: number;
+  onProgress?: (currentTimeSeconds: number, durationSeconds: number) => void;
+  onProgressFlush?: (currentTimeSeconds: number, durationSeconds: number) => void;
+  onStartOver?: () => void;
 };
 
 export function HyakutakePlayVideoPlayer({
@@ -29,186 +33,127 @@ export function HyakutakePlayVideoPlayer({
   poster,
   onEnded,
   className,
+  savedResumeSeconds = 0,
+  autoResumeSeconds,
+  onProgress,
+  onProgressFlush,
+  onStartOver,
 }: HyakutakePlayVideoPlayerProps) {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [waiting, setWaiting] = useState(true);
+  const mediaRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
-  const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(0);
+  const [waiting, setWaiting] = useState(true);
+  const durationRef = useRef(0);
 
-  const syncTimes = useCallback(() => {
-    const video = videoRef.current;
-    if (!video) {
+  const {
+    showResumePrompt,
+    pendingResumeSeconds,
+    evaluateResumeOnReady,
+    handleResume,
+    handleStartOver,
+    dismissResumePrompt,
+  } = useHyakutakePlayerResume({
+    src,
+    savedResumeSeconds,
+    autoResumeSeconds,
+    onStartOver,
+  });
+
+  const seekToSeconds = useCallback((seconds: number) => {
+    const media = mediaRef.current;
+    if (!media) {
       return;
     }
-    setCurrentTime(video.currentTime);
-    setDuration(Number.isFinite(video.duration) ? video.duration : 0);
+    media.currentTime = seconds;
   }, []);
 
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) {
+  const play = useCallback(() => {
+    setPlaying(true);
+    void mediaRef.current?.play();
+  }, []);
+
+  const syncProgress = useCallback(() => {
+    const media = mediaRef.current;
+    if (!media) {
       return;
     }
-
-    const onPlay = () => setPlaying(true);
-    const onPause = () => setPlaying(false);
-    const onWaiting = () => setWaiting(true);
-    const onCanPlay = () => setWaiting(false);
-    const onTimeUpdate = () => syncTimes();
-    const onLoadedMetadata = () => syncTimes();
-    const onEnd = () => {
-      setPlaying(false);
-      onEnded?.();
-    };
-
-    video.addEventListener("play", onPlay);
-    video.addEventListener("pause", onPause);
-    video.addEventListener("waiting", onWaiting);
-    video.addEventListener("canplay", onCanPlay);
-    video.addEventListener("timeupdate", onTimeUpdate);
-    video.addEventListener("loadedmetadata", onLoadedMetadata);
-    video.addEventListener("ended", onEnd);
-
-    return () => {
-      video.removeEventListener("play", onPlay);
-      video.removeEventListener("pause", onPause);
-      video.removeEventListener("waiting", onWaiting);
-      video.removeEventListener("canplay", onCanPlay);
-      video.removeEventListener("timeupdate", onTimeUpdate);
-      video.removeEventListener("loadedmetadata", onLoadedMetadata);
-      video.removeEventListener("ended", onEnd);
-    };
-  }, [onEnded, src, syncTimes]);
+    const duration = Number.isFinite(media.duration) ? media.duration : 0;
+    durationRef.current = duration;
+    onProgress?.(media.currentTime, duration);
+  }, [onProgress]);
 
   useEffect(() => {
     setWaiting(true);
     setPlaying(false);
-    setCurrentTime(0);
-    setDuration(0);
+    durationRef.current = 0;
   }, [src]);
-
-  const togglePlay = () => {
-    const video = videoRef.current;
-    if (!video) {
-      return;
-    }
-    if (video.paused) {
-      void video.play();
-    } else {
-      video.pause();
-    }
-  };
-
-  const skip = (delta: number) => {
-    const video = videoRef.current;
-    if (!video) {
-      return;
-    }
-    const max = Number.isFinite(video.duration) ? video.duration : video.currentTime;
-    video.currentTime = Math.min(Math.max(0, video.currentTime + delta), max);
-    syncTimes();
-  };
-
-  const handleSeek = (value: number) => {
-    const video = videoRef.current;
-    if (!video || !Number.isFinite(duration) || duration <= 0) {
-      return;
-    }
-    video.currentTime = (value / 100) * duration;
-    syncTimes();
-  };
-
-  const handleFullscreen = () => {
-    const video = videoRef.current as VideoElementWithWebkit | null;
-    if (!video) {
-      return;
-    }
-    void (video.requestFullscreen?.() ?? video.webkitRequestFullscreen?.());
-  };
-
-  const progress = duration > 0 ? (currentTime / duration) * 100 : 0;
 
   return (
     <div
-      className={clsx(
-        "bg-default/90 relative flex aspect-video w-full flex-col overflow-hidden rounded-2xl",
-        className,
-      )}
+      className={clsx("bg-black relative w-full overflow-hidden rounded-2xl", className)}
+      style={{ aspectRatio: "16 / 9" }}
     >
-      <video
-        ref={videoRef}
-        className="absolute inset-0 h-full w-full bg-black object-contain"
-        playsInline
-        poster={poster}
-        preload="metadata"
-        src={src}
-      />
-      {waiting ? (
-        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-black/35 backdrop-blur-[1px]">
-          <Spinner className="text-white" size="lg" />
-        </div>
-      ) : null}
-      <div className="relative z-20 mt-auto bg-gradient-to-t from-black/80 via-black/50 to-transparent px-4 pt-10 pb-4">
-        <div className="mb-3 flex items-center gap-2">
-          <input
-            aria-label="Playback progress"
-            className="accent-accent h-1.5 w-full cursor-pointer appearance-none rounded-full bg-white/25"
-            max={100}
-            min={0}
-            step={0.1}
-            type="range"
-            value={progress}
-            onChange={(event) => handleSeek(Number(event.target.value))}
-          />
-        </div>
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-          <Button
-            isIconOnly
-            className="text-white"
-            size="sm"
-            variant="ghost"
-            onPress={togglePlay}
-          >
-            {playing ? (
-              <FiPause aria-hidden className="size-5" />
-            ) : (
-              <FiPlay aria-hidden className="size-5" />
-            )}
-          </Button>
-          <Button
-            className="text-white"
-            size="sm"
-            variant="ghost"
-            onPress={() => skip(-SKIP_SECONDS)}
-          >
-            <FiSkipBack aria-hidden className="size-4" />
-            {SKIP_SECONDS}s
-          </Button>
-          <Button
-            className="text-white"
-            size="sm"
-            variant="ghost"
-            onPress={() => skip(SKIP_SECONDS)}
-          >
-            {SKIP_SECONDS}s
-            <FiSkipForward aria-hidden className="size-4" />
-          </Button>
-          <span className="text-sm text-white/90 tabular-nums">
-            {formatPlayerTime(currentTime)} /{" "}
-            {duration > 0 ? formatPlayerTime(duration) : "--:--"}
-          </span>
-          <Button
-            isIconOnly
-            className="ml-auto text-white"
-            size="sm"
-            variant="ghost"
-            onPress={handleFullscreen}
-          >
-            <FiMaximize aria-hidden className="size-5" />
-          </Button>
-        </div>
-      </div>
+      <MediaController
+        className="hyakutake-media-controller size-full bg-black"
+        style={{ width: "100%", height: "100%" }}
+      >
+        <ReactPlayer
+          ref={mediaRef}
+          slot="media"
+          controls={false}
+          height="100%"
+          playsInline
+          playing={playing}
+          poster={poster}
+          preload="metadata"
+          src={src}
+          width="100%"
+          onDurationChange={() => {
+            const duration = mediaRef.current?.duration ?? 0;
+            durationRef.current = duration;
+            setWaiting(false);
+            evaluateResumeOnReady(duration, seekToSeconds, play);
+          }}
+          onEnded={() => {
+            setPlaying(false);
+            onProgressFlush?.(durationRef.current, durationRef.current);
+            onEnded?.();
+          }}
+          onPause={() => {
+            setPlaying(false);
+            const media = mediaRef.current;
+            if (media) {
+              onProgressFlush?.(media.currentTime, media.duration);
+            }
+          }}
+          onPlay={() => setPlaying(true)}
+          onPlaying={() => setWaiting(false)}
+          onTimeUpdate={() => syncProgress()}
+          onWaiting={() => setWaiting(true)}
+        />
+        {waiting ? (
+          <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-black/35">
+            <Spinner className="text-white" size="lg" />
+          </div>
+        ) : null}
+        {showResumePrompt ? (
+          <div className="pointer-events-auto absolute inset-x-0 bottom-16 z-20 px-3 sm:bottom-20 sm:px-4">
+            <HyakutakePlayResumePrompt
+              resumeAtSeconds={pendingResumeSeconds}
+              onDismiss={dismissResumePrompt}
+              onResume={() => handleResume(seekToSeconds, play)}
+              onStartOver={() => handleStartOver(seekToSeconds, play)}
+            />
+          </div>
+        ) : null}
+        <MediaControlBar className="hyakutake-media-control-bar">
+          <MediaPlayButton />
+          <MediaSeekBackwardButton seekOffset={10} />
+          <MediaSeekForwardButton seekOffset={10} />
+          <MediaTimeRange />
+          <MediaTimeDisplay showDuration />
+          <MediaFullscreenButton />
+        </MediaControlBar>
+      </MediaController>
     </div>
   );
 }

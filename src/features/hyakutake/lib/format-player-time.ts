@@ -11,3 +11,11 @@ export function formatPlayerTime(seconds: number): string {
   }
   return `${minutes}:${String(secs).padStart(2, "0")}`;
 }
+
+export function formatPlayerRemainingTime(currentSeconds: number, durationSeconds: number) {
+  if (!Number.isFinite(durationSeconds) || durationSeconds <= 0) {
+    return formatPlayerTime(0);
+  }
+  const remaining = Math.max(0, durationSeconds - currentSeconds);
+  return formatPlayerTime(remaining);
+}

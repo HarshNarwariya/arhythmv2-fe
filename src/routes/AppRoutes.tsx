@@ -18,6 +18,8 @@ import PlaylistDetailPage from "@/pages/PlaylistDetailPage";
 import SearchPage from "@/pages/SearchPage";
 import { HYAKUTAKE_HOME_PATH } from "@/features/hyakutake/hyakutake-paths";
 import { HyakutakeLayout } from "@/layouts/HyakutakeLayout";
+import HyakutakeAllAlbumsPage from "@/pages/HyakutakeAllAlbumsPage";
+import HyakutakeHistoryPage from "@/pages/HyakutakeHistoryPage";
 import HyakutakeAlbumDetailPage from "@/pages/HyakutakeAlbumDetailPage";
 import HyakutakePage from "@/pages/HyakutakePage";
 import HyakutakePlayPage from "@/pages/HyakutakePlayPage";
@@ -27,6 +29,8 @@ export function AppRoutes() {
     <Routes>
       <Route element={<HyakutakeLayout />}>
         <Route element={<HyakutakePage />} path={HYAKUTAKE_HOME_PATH} />
+        <Route element={<HyakutakeHistoryPage />} path="/hyakutake/history" />
+        <Route element={<HyakutakeAllAlbumsPage />} path="/hyakutake/album/all" />
         <Route element={<HyakutakeAlbumDetailPage />} path="/hyakutake/album/:id" />
         <Route element={<HyakutakePlayPage />} path="/hyakutake/play/:id" />
       </Route>

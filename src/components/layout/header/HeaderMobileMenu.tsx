@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { Button } from "@heroui/react";
 import { FiMenu, FiX } from "react-icons/fi";
 import { useLocation } from "react-router-dom";
@@ -11,12 +11,14 @@ type HeaderMobileMenuProps = {
   area: HeaderProductArea;
   className?: string;
   showSearch?: boolean;
+  searchSlot?: ReactNode;
 };
 
 export function HeaderMobileMenu({
   area,
   className,
   showSearch = true,
+  searchSlot,
 }: HeaderMobileMenuProps) {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
@@ -71,7 +73,11 @@ export function HeaderMobileMenu({
             aria-label="Mobile navigation"
           >
             <div className="mx-auto flex w-full max-w-lg flex-col gap-5">
-              {showSearch ? <HeaderSearch className="flex w-full" /> : null}
+              {searchSlot != null ? (
+                searchSlot
+              ) : showSearch ? (
+                <HeaderSearch className="flex w-full" />
+              ) : null}
               <HeaderProductAuth
                 area={area}
                 authClassName="w-full justify-start"

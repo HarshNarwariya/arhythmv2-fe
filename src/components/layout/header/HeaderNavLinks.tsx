@@ -1,9 +1,9 @@
 import clsx from "clsx";
-import { Link as RouterLink } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 
 import {
   type HeaderProductArea,
-  resolveHeaderProductSwitch,
+  headerNavItems,
 } from "@/components/layout/header/header-product-switch";
 
 type HeaderNavLinksProps = {
@@ -19,7 +19,7 @@ export function HeaderNavLinks({
   layout = "row",
   onNavigate,
 }: HeaderNavLinksProps) {
-  const productSwitch = resolveHeaderProductSwitch(area);
+  const items = headerNavItems(area);
 
   return (
     <nav aria-label="Product" className={className}>
@@ -29,15 +29,24 @@ export function HeaderNavLinks({
           layout === "column" ? "flex-col items-start gap-3" : "flex-row items-center",
         )}
       >
-        <li>
-          <RouterLink
-            className="text-foreground/90 hover:text-foreground text-sm font-semibold transition-colors"
-            to={productSwitch.to}
-            onClick={onNavigate}
-          >
-            {productSwitch.label}
-          </RouterLink>
-        </li>
+        {items.map((item) => (
+          <li key={item.to}>
+            <NavLink
+              className={({ isActive }) =>
+                clsx(
+                  "text-sm font-semibold transition-colors",
+                  isActive
+                    ? "text-foreground"
+                    : "text-foreground/90 hover:text-foreground",
+                )
+              }
+              to={item.to}
+              onClick={onNavigate}
+            >
+              {item.label}
+            </NavLink>
+          </li>
+        ))}
       </ul>
     </nav>
   );

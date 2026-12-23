@@ -17,6 +17,14 @@ export type HyakutakeAlbumListResponse = {
   results: HyakutakeAlbum[];
 };
 
+export type HyakutakePaginatedAlbumResponse = {
+  count: number;
+  page: number;
+  page_size: number;
+  total_pages: number;
+  results: HyakutakeAlbum[];
+};
+
 export type HyakutakeMedia = {
   id: number;
   title: string;
@@ -59,3 +67,25 @@ export type HyakutakeMediaPlaylistResponse = {
 };
 
 export type HyakutakePlayOrder = "sequential" | "random";
+
+export type HyakutakeSearchResponse = {
+  query: string;
+  albums: HyakutakeAlbum[];
+  media: HyakutakeMedia[];
+};
+
+export type HyakutakeContinueWatchingEntry = {
+  mediaId: number;
+  albumId: number;
+  albumTitle: string;
+  title: string;
+  mediaType: HyakutakeMediaType;
+  thumbnailId: string;
+  currentTimeSeconds: number;
+  durationSeconds: number;
+  updatedAt: string;
+};
+
+export type HyakutakeHistoryEntry = HyakutakeContinueWatchingEntry & {
+  completed: boolean;
+};

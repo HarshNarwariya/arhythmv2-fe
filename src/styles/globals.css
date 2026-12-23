@@ -71,3 +71,56 @@
     display: none;
   }
 }
+
+@layer components {
+  .hyakutake-markdown {
+    @apply text-foreground text-sm leading-relaxed;
+  }
+
+  .hyakutake-markdown h1,
+  .hyakutake-markdown h2,
+  .hyakutake-markdown h3 {
+    @apply mt-6 mb-3 font-bold tracking-tight;
+  }
+
+  .hyakutake-markdown p {
+    @apply mb-4;
+  }
+
+  .hyakutake-markdown a {
+    @apply text-accent underline-offset-2 hover:underline;
+  }
+
+  .hyakutake-markdown ul,
+  .hyakutake-markdown ol {
+    @apply mb-4 ml-5 list-outside;
+  }
+
+  .hyakutake-markdown ul {
+    @apply list-disc;
+  }
+
+  .hyakutake-markdown ol {
+    @apply list-decimal;
+  }
+
+  .hyakutake-markdown pre {
+    @apply bg-default/60 mb-4 overflow-x-auto rounded-lg p-4 text-xs;
+  }
+
+  .hyakutake-markdown code {
+    @apply bg-default/50 rounded px-1 py-0.5 text-[0.85em];
+  }
+
+  .hyakutake-media-controller {
+    --media-primary-color: var(--color-accent);
+    --media-secondary-color: rgb(255 255 255 / 0.85);
+    --media-control-background: rgb(0 0 0 / 0.55);
+    --media-control-hover-background: rgb(255 255 255 / 0.12);
+    --media-range-track-background: rgb(255 255 255 / 0.25);
+  }
+
+  .hyakutake-media-control-bar {
+    @apply px-2;
+  }
+}
