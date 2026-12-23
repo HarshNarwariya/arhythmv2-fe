@@ -1,0 +1,1 @@
+export const HYAKUTAKE_HOME_PATH = "/hyakutake";

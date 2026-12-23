@@ -1,47 +1,20 @@
 import clsx from "clsx";
-import { Button, Separator } from "@heroui/react";
-import { FiDownload } from "react-icons/fi";
+import { Button } from "@heroui/react";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
 
 import { HeaderUserMenu } from "@/components/layout/header/HeaderUserMenu";
 import { useStoredUser } from "@/hooks/useStoredUser";
-import { placeholderDisabledClass } from "@/lib/placeholder-ui";
 
 type HeaderAuthActionsProps = {
   className?: string;
-  showInstallLink?: boolean;
-  compact?: boolean;
 };
 
-export function HeaderAuthActions({
-  className,
-  showInstallLink = true,
-  compact = false,
-}: HeaderAuthActionsProps) {
+export function HeaderAuthActions({ className }: HeaderAuthActionsProps) {
   const navigate = useNavigate();
   const user = useStoredUser();
 
   return (
     <div className={clsx("flex items-center gap-3 md:gap-4", className)}>
-      {showInstallLink && !compact ? (
-        <span
-          aria-disabled="true"
-          className={clsx(
-            "hidden items-center gap-2 text-sm font-semibold lg:flex",
-            placeholderDisabledClass,
-            "text-foreground/90",
-          )}
-          title="Coming soon"
-        >
-          <FiDownload aria-hidden className="size-4" />
-          Install app
-        </span>
-      ) : null}
-
-      {!compact ? (
-        <Separator className="bg-separator hidden h-6 lg:block" orientation="vertical" />
-      ) : null}
-
       {user ? (
         <HeaderUserMenu />
       ) : (

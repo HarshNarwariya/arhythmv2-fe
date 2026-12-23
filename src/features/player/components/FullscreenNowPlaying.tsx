@@ -294,8 +294,8 @@ function AboutArtistCard({
         </Typography>
         <Typography className="mt-2 line-clamp-4 text-sm text-white/75" type="body-sm">
           {albumTitle
-            ? `Featured on ${albumTitle}. Stream artists and albums from your ARHYTHM catalog.`
-            : "Stream artists and albums from your ARHYTHM catalog."}
+            ? `Featured on ${albumTitle}. Stream artists and albums from your ARhythm catalog.`
+            : "Stream artists and albums from your ARhythm catalog."}
         </Typography>
       </div>
     </article>

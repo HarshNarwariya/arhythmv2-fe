@@ -1,7 +1,6 @@
-import { HeaderAuthActions } from "@/components/layout/header/HeaderAuthActions";
 import { HeaderBrand } from "@/components/layout/header/HeaderBrand";
 import { HeaderMobileMenu } from "@/components/layout/header/HeaderMobileMenu";
-import { HeaderNavLinks } from "@/components/layout/header/HeaderNavLinks";
+import { HeaderProductAuth } from "@/components/layout/header/HeaderProductAuth";
 import { HeaderSearch } from "@/components/layout/header/HeaderSearch";
 
 export function AppHeader() {
@@ -14,9 +13,12 @@ export function AppHeader() {
         </div>
 
         <div className="flex shrink-0 items-center gap-2 md:gap-4">
-          <HeaderNavLinks className="hidden lg:flex" />
-          <HeaderAuthActions className="hidden sm:flex" />
-          <HeaderMobileMenu className="sm:hidden" />
+          <HeaderProductAuth
+            area="arhythm"
+            authClassName="hidden sm:flex"
+            navClassName="hidden lg:flex"
+          />
+          <HeaderMobileMenu area="arhythm" className="sm:hidden" />
         </div>
       </div>
     </header>

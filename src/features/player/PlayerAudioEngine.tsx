@@ -53,7 +53,7 @@ export function PlayerAudioEngine() {
     if (!currentTrack) {
       return;
     }
-    document.title = `${currentTrack.title} · ARHYTHM`;
+    document.title = `${currentTrack.title} · ARhythm`;
   }, [currentTrack]);
 
   useEffect(() => {

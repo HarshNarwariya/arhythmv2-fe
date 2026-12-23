@@ -22,7 +22,7 @@ export function DateOfBirthPicker({ value, onChange }: DateOfBirthPickerProps) {
       onChange={onChange}
     >
       <Label>Date of birth</Label>
-      <Description>You need to be at least 13 years old to use ARHYTHM.</Description>
+      <Description>You need to be at least 13 years old to use ARhythm.</Description>
       <DateField.Group fullWidth>
         <DateField.Input>{(segment) => <DateField.Segment segment={segment} />}</DateField.Input>
         <DateField.Suffix>

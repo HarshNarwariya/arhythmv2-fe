@@ -1,18 +1,26 @@
 import clsx from "clsx";
+import { Link as RouterLink } from "react-router-dom";
 
-import { siteConfig } from "@/config/site";
-import { placeholderDisabledClass } from "@/lib/placeholder-ui";
+import {
+  type HeaderProductArea,
+  resolveHeaderProductSwitch,
+} from "@/components/layout/header/header-product-switch";
 
 type HeaderNavLinksProps = {
+  area: HeaderProductArea;
   className?: string;
   layout?: "row" | "column";
   onNavigate?: () => void;
 };
 
 export function HeaderNavLinks({
+  area,
   className,
   layout = "row",
+  onNavigate,
 }: HeaderNavLinksProps) {
+  const productSwitch = resolveHeaderProductSwitch(area);
+
   return (
     <nav aria-label="Product" className={className}>
       <ul
@@ -21,21 +29,15 @@ export function HeaderNavLinks({
           layout === "column" ? "flex-col items-start gap-3" : "flex-row items-center",
         )}
       >
-        {siteConfig.marketingNav.map((item) => (
-          <li key={item.label}>
-            <span
-              aria-disabled="true"
-              className={clsx(
-                "text-sm font-semibold",
-                placeholderDisabledClass,
-                "text-foreground/90",
-              )}
-              title="Coming soon"
-            >
-              {item.label}
-            </span>
-          </li>
-        ))}
+        <li>
+          <RouterLink
+            className="text-foreground/90 hover:text-foreground text-sm font-semibold transition-colors"
+            to={productSwitch.to}
+            onClick={onNavigate}
+          >
+            {productSwitch.label}
+          </RouterLink>
+        </li>
       </ul>
     </nav>
   );

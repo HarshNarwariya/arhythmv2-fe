@@ -2,8 +2,9 @@ import {
   BROWSE_PAGE_TITLES,
   resolveBrowseSectionId,
 } from "@/features/browse/browse-paths";
+import { HYAKUTAKE_HOME_PATH } from "@/features/hyakutake/hyakutake-paths";
 
-export const APP_TITLE = "ARHYTHM";
+export const APP_TITLE = "ARhythm";
 
 const ROUTE_PAGE_TITLES: Record<string, string> = {
   "/": "Home",
@@ -12,6 +13,7 @@ const ROUTE_PAGE_TITLES: Record<string, string> = {
   "/auth/verify-registration": "Verify email",
   "/auth/forgot-password": "Forgot password",
   "/library/playlists": "Your playlists",
+  [HYAKUTAKE_HOME_PATH]: "Hyakutake",
 };
 
 export function formatDocumentTitle(pageTitle: string) {

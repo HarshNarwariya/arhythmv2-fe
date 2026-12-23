@@ -40,11 +40,11 @@ export const FOOTER_LINK_GROUPS: FooterLinkGroup[] = [
     ],
   },
   {
-    title: "ARHYTHM plans",
+    title: "ARhythm plans",
     links: [
       { label: "Premium", href: "#premium" },
       { label: "Premium Student", href: "#premium-student" },
-      { label: "ARHYTHM Free", href: "#free" },
+      { label: "ARhythm Free", href: "#free" },
     ],
   },
 ];

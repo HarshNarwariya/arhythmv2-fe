@@ -11,7 +11,7 @@ export default function NotFoundPage() {
           <p className="text-muted text-sm font-medium uppercase tracking-wide">Error 404</p>
           <Card.Title className="text-3xl">Page not found</Card.Title>
           <Card.Description>
-            This URL does not exist in ARHYTHM. Check the address or go back home.
+            This URL does not exist in ARhythm. Check the address or go back home.
           </Card.Description>
         </Card.Header>
         <Card.Footer className="justify-center pt-4">

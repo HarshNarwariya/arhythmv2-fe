@@ -310,7 +310,7 @@ export default function RegisterPage() {
             onChange={setUsername}
           >
             <Label>Username</Label>
-            <Description>This is how others find you on ARHYTHM.</Description>
+            <Description>This is how others find you on ARhythm.</Description>
             <InputGroup>
               <InputGroup.Input autoComplete="username" placeholder="Username" />
               <InputGroup.Suffix>{usernameSuffix()}</InputGroup.Suffix>

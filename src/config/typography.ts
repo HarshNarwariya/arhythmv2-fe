@@ -1,5 +1,5 @@
 /**
- * Typography tokens for ARHYTHM (loaded via Google Fonts in index.html).
+ * Typography tokens for ARhythm (loaded via Google Fonts in index.html).
  *
  * - sans / body: Plus Jakarta Sans — labels, buttons, paragraphs
  * - display: Outfit — page titles, brand wordmark, hero headings

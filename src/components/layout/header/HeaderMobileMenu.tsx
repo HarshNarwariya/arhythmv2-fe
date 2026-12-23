@@ -3,15 +3,21 @@ import { Button } from "@heroui/react";
 import { FiMenu, FiX } from "react-icons/fi";
 import { useLocation } from "react-router-dom";
 
-import { HeaderAuthActions } from "@/components/layout/header/HeaderAuthActions";
-import { HeaderNavLinks } from "@/components/layout/header/HeaderNavLinks";
+import { type HeaderProductArea } from "@/components/layout/header/header-product-switch";
+import { HeaderProductAuth } from "@/components/layout/header/HeaderProductAuth";
 import { HeaderSearch } from "@/components/layout/header/HeaderSearch";
 
 type HeaderMobileMenuProps = {
+  area: HeaderProductArea;
   className?: string;
+  showSearch?: boolean;
 };
 
-export function HeaderMobileMenu({ className }: HeaderMobileMenuProps) {
+export function HeaderMobileMenu({
+  area,
+  className,
+  showSearch = true,
+}: HeaderMobileMenuProps) {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
 
@@ -65,9 +71,13 @@ export function HeaderMobileMenu({ className }: HeaderMobileMenuProps) {
             aria-label="Mobile navigation"
           >
             <div className="mx-auto flex w-full max-w-lg flex-col gap-5">
-              <HeaderSearch className="flex w-full" />
-              <HeaderNavLinks layout="column" onNavigate={close} />
-              <HeaderAuthActions compact className="w-full justify-start" />
+              {showSearch ? <HeaderSearch className="flex w-full" /> : null}
+              <HeaderProductAuth
+                area={area}
+                authClassName="w-full justify-start"
+                layout="column"
+                onNavigate={close}
+              />
             </div>
           </div>
         </>

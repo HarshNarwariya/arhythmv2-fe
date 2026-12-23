@@ -16,6 +16,8 @@ import ArtistDetailPage from "@/pages/ArtistDetailPage";
 import LanguageDetailPage from "@/pages/LanguageDetailPage";
 import PlaylistDetailPage from "@/pages/PlaylistDetailPage";
 import SearchPage from "@/pages/SearchPage";
+import { HYAKUTAKE_HOME_PATH } from "@/features/hyakutake/hyakutake-paths";
+import HyakutakePage from "@/pages/HyakutakePage";
 
 export function AppRoutes() {
   return (
@@ -32,6 +34,7 @@ export function AppRoutes() {
         <Route element={<LanguageDetailPage />} path="/language/:id" />
         <Route element={<NotFoundPage />} path="*" />
       </Route>
+      <Route element={<HyakutakePage />} path={HYAKUTAKE_HOME_PATH} />
       <Route element={<LoginPage />} path="/auth/login" />
       <Route element={<RegisterPage />} path="/auth/register" />
       <Route element={<VerifyRegistrationPage />} path="/auth/verify-registration" />
