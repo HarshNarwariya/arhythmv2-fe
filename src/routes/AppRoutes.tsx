@@ -17,11 +17,19 @@ import LanguageDetailPage from "@/pages/LanguageDetailPage";
 import PlaylistDetailPage from "@/pages/PlaylistDetailPage";
 import SearchPage from "@/pages/SearchPage";
 import { HYAKUTAKE_HOME_PATH } from "@/features/hyakutake/hyakutake-paths";
+import { HyakutakeLayout } from "@/layouts/HyakutakeLayout";
+import HyakutakeAlbumDetailPage from "@/pages/HyakutakeAlbumDetailPage";
 import HyakutakePage from "@/pages/HyakutakePage";
+import HyakutakePlayPage from "@/pages/HyakutakePlayPage";
 
 export function AppRoutes() {
   return (
     <Routes>
+      <Route element={<HyakutakeLayout />}>
+        <Route element={<HyakutakePage />} path={HYAKUTAKE_HOME_PATH} />
+        <Route element={<HyakutakeAlbumDetailPage />} path="/hyakutake/album/:id" />
+        <Route element={<HyakutakePlayPage />} path="/hyakutake/play/:id" />
+      </Route>
       <Route element={<AppShell />}>
         <Route element={<IndexPage />} path="/" />
         <Route element={<CatalogBrowsePage />} path="/browse/:section" />
@@ -34,7 +42,6 @@ export function AppRoutes() {
         <Route element={<LanguageDetailPage />} path="/language/:id" />
         <Route element={<NotFoundPage />} path="*" />
       </Route>
-      <Route element={<HyakutakePage />} path={HYAKUTAKE_HOME_PATH} />
       <Route element={<LoginPage />} path="/auth/login" />
       <Route element={<RegisterPage />} path="/auth/register" />
       <Route element={<VerifyRegistrationPage />} path="/auth/verify-registration" />
