@@ -4,6 +4,7 @@ import { AppHeader } from "@/components/layout/header";
 import { MusicPlayerBar } from "@/components/layout/MusicPlayerBar";
 import { LibrarySidebarProvider } from "@/features/library/context/LibrarySidebarContext";
 import { FullscreenNowPlaying } from "@/features/player/components/FullscreenNowPlaying";
+import { PlayerAudioEngine } from "@/features/player/PlayerAudioEngine";
 import { usePlayerStore } from "@/features/player/player-store";
 import { MainLayoutColumns } from "@/layouts/MainLayoutColumns";
 
@@ -30,6 +31,7 @@ function AppShellChrome() {
 export function AppShell() {
   return (
     <LibrarySidebarProvider>
+      <PlayerAudioEngine />
       <div className="bg-background text-foreground flex h-dvh flex-col overflow-hidden">
         <AppShellChrome />
       </div>

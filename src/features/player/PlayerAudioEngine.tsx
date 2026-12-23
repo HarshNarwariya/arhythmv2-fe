@@ -32,9 +32,20 @@ export function PlayerAudioEngine() {
   useEffect(() => {
     playerAudioRef.current = audioRef.current;
     return () => {
-      if (playerAudioRef.current === audioRef.current) {
+      const audio = audioRef.current;
+      if (audio) {
+        audio.pause();
+        audio.removeAttribute("src");
+        audio.load();
+      }
+      if (playerAudioRef.current === audio) {
         playerAudioRef.current = null;
       }
+      usePlayerStore.setState({
+        isPlaying: false,
+        fullscreenOpen: false,
+        queuePanelOpen: false,
+      });
     };
   }, []);
 
