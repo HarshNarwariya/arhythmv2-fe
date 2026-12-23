@@ -40,9 +40,6 @@ export function ContentSection({
             {showAllLabel}
           </button>
         ) : null}
-        {!showAllHref && !onShowAll ? (
-          <span className="text-muted shrink-0 text-sm font-medium">{showAllLabel}</span>
-        ) : null}
       </div>
       {children}
     </section>
