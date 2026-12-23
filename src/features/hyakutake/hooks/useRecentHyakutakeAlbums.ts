@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 
 import { hyakutakeApi } from "@/features/hyakutake/api/hyakutake-api";
-import { HYAKUTAKE_RECENT_ALBUMS_LIMIT } from "@/features/hyakutake/constants";
+import { HYAKUTAKE_HOME_SHELF_LIMIT } from "@/features/hyakutake/constants";
 import type { HyakutakeAlbum } from "@/features/hyakutake/types";
 import { getApiErrorMessage } from "@/lib/api-error";
 
-export function useRecentHyakutakeAlbums(limit = HYAKUTAKE_RECENT_ALBUMS_LIMIT) {
+export function useRecentHyakutakeAlbums(limit = HYAKUTAKE_HOME_SHELF_LIMIT) {
   const [albums, setAlbums] = useState<HyakutakeAlbum[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

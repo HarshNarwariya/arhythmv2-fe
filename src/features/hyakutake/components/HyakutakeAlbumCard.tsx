@@ -6,11 +6,17 @@ import { HYAKUTAKE_ALBUM_THUMB_ASPECT } from "@/features/hyakutake/constants";
 
 type HyakutakeAlbumCardProps = {
   title: string;
+  subtitle?: string;
   imageUrl?: string;
   className?: string;
 };
 
-export function HyakutakeAlbumCard({ title, imageUrl, className }: HyakutakeAlbumCardProps) {
+export function HyakutakeAlbumCard({
+  title,
+  subtitle,
+  imageUrl,
+  className,
+}: HyakutakeAlbumCardProps) {
   return (
     <Card
       className={clsx(
@@ -41,9 +47,16 @@ export function HyakutakeAlbumCard({ title, imageUrl, className }: HyakutakeAlbu
             </div>
           )}
         </div>
-        <Typography className="line-clamp-2 font-semibold leading-snug" type="body-sm">
-          {title}
-        </Typography>
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <Typography className="line-clamp-2 font-semibold leading-snug" type="body-sm">
+            {title}
+          </Typography>
+          {subtitle ? (
+            <Typography className="text-muted line-clamp-1 text-sm" type="body-sm">
+              {subtitle}
+            </Typography>
+          ) : null}
+        </div>
       </Card.Content>
     </Card>
   );

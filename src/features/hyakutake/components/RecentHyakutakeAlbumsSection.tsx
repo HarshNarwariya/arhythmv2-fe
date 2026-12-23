@@ -7,11 +7,11 @@ import { CatalogShelfSkeletonRow } from "@/features/catalog/components/skeletons
 import { CATALOG_SHELF_SKELETON_COUNT } from "@/features/catalog/constants";
 import { HyakutakeAlbumCard } from "@/features/hyakutake/components/HyakutakeAlbumCard";
 import { HyakutakeAlbumCardSkeleton } from "@/features/hyakutake/components/HyakutakeAlbumCardSkeleton";
-import { HYAKUTAKE_RECENT_ALBUMS_LIMIT } from "@/features/hyakutake/constants";
+import { HYAKUTAKE_HOME_SHELF_LIMIT } from "@/features/hyakutake/constants";
 import { useRecentHyakutakeAlbums } from "@/features/hyakutake/hooks/useRecentHyakutakeAlbums";
 import { hyakutakeGoogleDriveImageUrl } from "@/features/hyakutake/lib/google-drive-media-url";
 
-const SECTION_LIMIT = HYAKUTAKE_RECENT_ALBUMS_LIMIT;
+const SECTION_LIMIT = HYAKUTAKE_HOME_SHELF_LIMIT;
 const skeletonKeys = createSkeletonKeys("hyakutake-album", CATALOG_SHELF_SKELETON_COUNT);
 const HYAKUTAKE_ROW_NAV_TOP = "top-[7.25rem]";
 
